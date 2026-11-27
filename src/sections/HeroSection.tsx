@@ -1,84 +1,35 @@
-import FadeIn from '../components/FadeIn';
-import Magnet from '../components/Magnet';
-import ContactButton from '../components/ContactButton';
-
-const NAV_LINKS = [
-  { label: 'About', href: '#about' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Services', href: '#services' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Contact', href: '#contact' },
-];
-
-const PORTRAIT_URL = '/images/hero/portrait.webp';
+import { useRef, type CSSProperties } from 'react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import HeroRibbon from '../components/HeroRibbon';
 
 export default function HeroSection() {
+  const scene = useRef<HTMLElement>(null);
+  const layout = useRef<HTMLDivElement>(null);
+  const ribbonSlot = useRef<HTMLDivElement>(null);
+
   return (
-    <section
-      className="relative h-screen flex flex-col"
-      style={{ overflowX: 'clip', backgroundColor: '#0C0C0C' }}
-    >
-      {/* Navbar */}
-      <FadeIn as="nav" delay={0} y={-20} className="relative z-20">
-        <div className="flex justify-between items-center px-6 md:px-10 pt-6 md:pt-8">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="font-medium uppercase tracking-wider text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200"
-              style={{ color: '#D7E2EA' }}
-            >
-              {link.label}
-            </a>
-          ))}
-        </div>
-      </FadeIn>
-
-      {/* Hero heading */}
-      <div className="overflow-hidden">
-        <FadeIn delay={0.15} y={40}>
-          {/* vw sizes scaled from the original 14/15/16/17.5vw by the measured width
-              ratio of "Hi, i'm jack" vs "Hi, i'm Gireesh" so the heading fills the
-              viewport exactly like the original composition. */}
-          <h1 className="hero-heading font-black uppercase tracking-tight leading-none whitespace-nowrap w-full text-center text-[10.91vw] sm:text-[11.69vw] md:text-[12.47vw] lg:text-[13.64vw] mt-6 sm:mt-4 md:-mt-5">
-            Hi, i&apos;m Gireesh
+    <section ref={scene} id="home" className="portfolio-intro" aria-labelledby="intro-name">
+      <HeroRibbon scene={scene} layout={layout} slot={ribbonSlot} />
+      <div ref={layout} className="portfolio-frame intro-layout">
+        <div ref={ribbonSlot} className="ribbon-slot" aria-hidden="true" />
+        <div className="intro-title">
+          <p className="portfolio-kicker">Software developer</p>
+          <h1 id="intro-name" className="intro-name" aria-label="Rajashekhar I Matapati">
+            <span className="name-line" aria-hidden="true">
+              {Array.from('Rajashekhar').map((letter, index) => (
+                <span key={index} className="name-letter" style={{ '--letter': index } as CSSProperties}>{letter}</span>
+              ))}
+            </span>
+            <span className="name-line" aria-hidden="true">I Matapati<span className="name-period">.</span></span>
           </h1>
-        </FadeIn>
-      </div>
-
-      {/* Bottom bar */}
-      <div className="mt-auto relative z-20 flex justify-between items-end px-6 md:px-10 pb-7 sm:pb-8 md:pb-10">
-        <FadeIn delay={0.35} y={20}>
-          <p
-            className="font-light uppercase tracking-wide leading-snug max-w-[160px] sm:max-w-[220px] md:max-w-[260px]"
-            style={{ color: '#D7E2EA', fontSize: 'clamp(0.75rem, 1.4vw, 1.5rem)' }}
-          >
-            A product designer driven by crafting meaningful digital products, interfaces, and
-            unforgettable digital experiences.
-          </p>
-        </FadeIn>
-        <FadeIn delay={0.5} y={20}>
-          <ContactButton />
-        </FadeIn>
-      </div>
-
-      {/* Hero portrait */}
-      <div className="absolute left-1/2 -translate-x-1/2 z-10 top-1/2 -translate-y-1/2 sm:top-auto sm:translate-y-0 sm:bottom-0 w-[280px] sm:w-[360px] md:w-[440px] lg:w-[520px]">
-        <FadeIn delay={0.6} y={30}>
-          <Magnet
-            padding={150}
-            strength={3}
-            activeTransition="transform 0.3s ease-out"
-            inactiveTransition="transform 0.6s ease-in-out"
-          >
-            <img
-              src={PORTRAIT_URL}
-              alt="Portrait of Gireesh"
-              className="w-full h-auto select-none pointer-events-none"
-              draggable={false}
-            />
-          </Magnet>
-        </FadeIn>
+          <p className="intro-specialty">Full-stack &amp; backend development</p>
+          <p className="overview-copy">I build booking systems and business software in Python, PHP, and JavaScript. I also research cloud energy use and the reliability of AI-generated answers.</p>
+          <div className="portfolio-actions">
+            <a className="portfolio-button primary" href="#projects">Explore projects <ArrowUpRight size={17} /></a>
+            <a className="portfolio-button" href="/rajashekhar-matapati-resume.pdf" download>Download résumé <ArrowDown size={17} /></a>
+          </div>
+        </div>
+        <div className="intro-meta"><span>Basavan Bagewadi, Karnataka</span><a className="intro-enter" href="#about">About me <ArrowDown size={18} /></a></div>
       </div>
     </section>
   );

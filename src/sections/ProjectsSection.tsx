@@ -1,192 +1,100 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion';
-import FadeIn from '../components/FadeIn';
-import ProjectButton from '../components/ProjectButton';
+import { useState } from 'react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Brain, Home, BusFront, ServerCog } from 'lucide-react';
 
-interface Project {
-  number: string;
-  name: string;
-  category: string;
-  description: string;
-  tags: string;
-  href: string;
-  col1Images: [string, string];
-  col2Image: string;
-}
-
-const PROJECTS: Project[] = [
+const PROJECTS = [
   {
-    number: '01',
-    name: 'Heeding Climate Solutions',
-    category: 'Client · Climate-Tech',
-    description:
-      'A digital ecosystem for sustainable fuels, marketplace discovery, supply-chain visibility, and CO₂ reduction.',
-    tags: 'Product Design · UX/UI · Climate-Tech · Marketplace · Supply Chain',
-    href: '#',
-    col1Images: ['/images/projects/heeding-1.webp', '/images/projects/heeding-2.webp'],
-    col2Image: '/images/projects/heeding-3.webp',
+    number: '01', name: 'DevOps Control Center', category: 'Full-stack', icon: ServerCog,
+    description: 'I connected a React and TypeScript dashboard to FastAPI services for infrastructure and project management. Its operational views support deployment, monitoring, and routine automation. Docker, CI/CD, and infrastructure-as-code configurations make deployments repeatable.',
+    tags: ['React', 'FastAPI', 'TypeScript', 'Python', 'PostgreSQL', 'Docker', 'GitHub Actions', 'Kubernetes', 'Terraform'],
+    url: 'https://github.com/RAJUMATH9663/devops-control-center', linkLabel: 'View repository',
   },
   {
-    number: '02',
-    name: 'Lock.AI',
-    category: 'Product · AI',
-    description:
-      'An offline-first AI product concept focused on privacy, local intelligence, and accessible AI experiences where cloud connectivity cannot always be assumed.',
-    tags: 'Product Design · AI · UX/UI · Offline AI · Product Strategy',
-    href: '#',
-    col1Images: ['/images/projects/lockai-1.webp', '/images/projects/lockai-2.webp'],
-    col2Image: '/images/projects/lockai-3.webp',
+    number: '02', name: 'AI Data Intelligence Platform', category: 'AI / Backend', icon: Brain,
+    description: 'Users query interconnected datasets in natural language. I modeled the data in Neo4j, orchestrated agents with LangGraph, and routed requests through OpenRouter. Ragas and Opik help me evaluate responses and troubleshoot agent behavior.',
+    tags: ['LangGraph', 'Neo4j', 'OpenRouter', 'Ragas', 'Opik'],
+    url: 'https://github.com/RAJUMATH9663/large-Scale-Project/tree/main/dataai-saas/dataai-saas', linkLabel: 'View repository',
   },
   {
-    number: '03',
-    name: 'Freight Matrix',
-    category: 'Product · Supply Chain',
-    description:
-      'A real-time freight analysis and price comparison experience designed to simplify complex logistics decisions and make transportation data easier to understand.',
-    tags: 'Product Design · Data · Supply Chain · UX/UI · Analytics',
-    href: '#',
-    col1Images: ['/images/projects/freight-1.webp', '/images/projects/freight-2.webp'],
-    col2Image: '/images/projects/freight-3.webp',
+    number: '03', name: 'Smart Home Services Management System', category: 'Full-stack', icon: Home,
+    description: 'Customers browse providers and request home services. I designed the relational models for categories, providers, bookings, and transactions, integrated payments, and built an administrator dashboard for requests, availability, and payment status.',
+    tags: ['Django', 'MySQL', 'Python', 'HTML/CSS'],
+    url: 'https://home-plan-kzdu.vercel.app/', linkLabel: 'Open live demo',
+  },
+  {
+    number: '04', name: 'BUSIGO', category: 'Mobile', icon: BusFront,
+    description: 'A cross-platform bus route and schedule app built with Flutter and Dart. Riders can register, sign in, or browse as guests. Cloud Firestore stores bus records, locations, departure times, and fares for route searches.',
+    tags: ['Flutter', 'Cloud Firestore', 'Dart', 'Firebase'],
+    url: 'https://github.com/RAJUMATH9663/busigo', linkLabel: 'View repository',
   },
 ];
 
-function ProjectCard({
-  project,
-  index,
-  total,
-  progress,
-}: {
-  project: Project;
-  index: number;
-  total: number;
-  progress: MotionValue<number>;
-}) {
-  const targetScale = 1 - (total - 1 - index) * 0.03;
-  const scale = useTransform(progress, [index / total, 1], [1, targetScale]);
-
-  return (
-    // The sticky element itself is the h-[85vh] flow block, a direct child of the
-    // cards container — so each card pins at top-24/32 until the container ends,
-    // letting later cards stack over it.
-    <div className="sticky top-24 md:top-32 h-[85vh]">
-      <motion.div
-          className="relative rounded-[40px] sm:rounded-[50px] md:rounded-[60px] border-2 border-[#D7E2EA] p-4 sm:p-6 md:p-8"
-          style={{
-            scale,
-            top: `${index * 28}px`,
-            transformOrigin: 'top center',
-            backgroundColor: '#0C0C0C',
-          }}
-        >
-          {/* Top row */}
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 md:gap-8 px-2 sm:px-4 pb-5 sm:pb-6 md:pb-8">
-            <div className="flex items-start gap-4 sm:gap-6 md:gap-10">
-              <span
-                className="hero-heading font-black leading-none flex-shrink-0"
-                style={{ fontSize: 'clamp(3rem, 10vw, 140px)' }}
-              >
-                {project.number}
-              </span>
-              <div className="pt-1 sm:pt-2 md:pt-3 flex flex-col gap-1.5 sm:gap-2">
-                <p
-                  className="uppercase tracking-widest text-[0.65rem] sm:text-xs"
-                  style={{ color: '#D7E2EA', opacity: 0.6 }}
-                >
-                  {project.category}
-                </p>
-                <h3
-                  className="font-medium uppercase"
-                  style={{ color: '#D7E2EA', fontSize: 'clamp(1rem, 2.2vw, 2.1rem)' }}
-                >
-                  {project.name}
-                </h3>
-                <p
-                  className="font-light leading-relaxed max-w-xl"
-                  style={{
-                    color: '#D7E2EA',
-                    opacity: 0.6,
-                    fontSize: 'clamp(0.8rem, 1.3vw, 1.05rem)',
-                  }}
-                >
-                  {project.description}
-                </p>
-                <p
-                  className="uppercase tracking-widest text-[0.6rem] sm:text-[0.7rem]"
-                  style={{ color: '#D7E2EA', opacity: 0.4 }}
-                >
-                  {project.tags}
-                </p>
-              </div>
-            </div>
-            <div className="flex-shrink-0 px-1 pb-1">
-              <ProjectButton href={project.href} />
-            </div>
-          </div>
-
-          {/* Image grid */}
-          <div className="flex gap-3 sm:gap-4">
-            <div className="w-[40%] flex flex-col gap-3 sm:gap-4">
-              <img
-                src={project.col1Images[0]}
-                alt={`${project.name} visual 1`}
-                loading="lazy"
-                className="w-full object-cover rounded-[40px] sm:rounded-[50px] md:rounded-[60px]"
-                style={{ height: 'clamp(130px, 16vw, 230px)' }}
-              />
-              <img
-                src={project.col1Images[1]}
-                alt={`${project.name} visual 2`}
-                loading="lazy"
-                className="w-full object-cover rounded-[40px] sm:rounded-[50px] md:rounded-[60px]"
-                style={{ height: 'clamp(160px, 22vw, 340px)' }}
-              />
-            </div>
-            <div className="w-[60%]">
-              <img
-                src={project.col2Image}
-                alt={`${project.name} visual 3`}
-                loading="lazy"
-                className="w-full h-full object-cover rounded-[40px] sm:rounded-[50px] md:rounded-[60px]"
-              />
-            </div>
-          </div>
-      </motion.div>
-    </div>
-  );
-}
+const FILTER_TABS = ['All', 'Full-stack', 'AI / Backend', 'Mobile'] as const;
+const DELIVERED = [
+  { name: 'NXRA Digital', description: 'Digital agency website', url: 'https://nxra-digital.vercel.app/' },
+  { name: 'Pallaki Residency', description: 'Hotel and hospitality website', url: 'https://pallaki-residency.vercel.app/' },
+  { name: 'Chetana 2026', description: 'College memories site', url: 'https://chetana-2026-batch.vercel.app/' },
+  { name: 'Farm Voice Report', description: 'Voice-based farm reporting tool', url: 'https://farm-voice-report.vercel.app/' },
+  { name: 'Sachin Influence Media', description: 'Influencer tracking, audience insights, and performance reporting' },
+];
 
 export default function ProjectsSection() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start start', 'end end'],
-  });
+  const [filter, setFilter] = useState<(typeof FILTER_TABS)[number]>('All');
+  const [current, setCurrent] = useState(0);
+  const projects = filter === 'All' ? PROJECTS : PROJECTS.filter((project) => project.category === filter);
+  const project = projects[current];
+  const Icon = project.icon;
 
   return (
-    <section
-      id="projects"
-      className="relative z-10 rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] -mt-10 sm:-mt-12 md:-mt-14 px-5 sm:px-8 md:px-10 py-20 sm:py-24 md:py-32"
-      style={{ backgroundColor: '#0C0C0C' }}
-    >
-      <FadeIn delay={0} y={40}>
-        <h2
-          className="hero-heading font-black uppercase leading-none tracking-tight text-center mb-16 sm:mb-20 md:mb-28"
-          style={{ fontSize: 'clamp(3rem, 12vw, 160px)' }}
-        >
-          Selected Work
-        </h2>
-      </FadeIn>
-
-      <div ref={containerRef} className="relative max-w-7xl mx-auto">
-        {PROJECTS.map((project, i) => (
-          <ProjectCard
-            key={project.number}
-            project={project}
-            index={i}
-            total={PROJECTS.length}
-            progress={scrollYProgress}
-          />
-        ))}
+    <section id="projects" className="portfolio-work">
+      <div className="portfolio-frame">
+        <div className="work-heading">
+          <div>
+            <p className="portfolio-kicker">Featured work</p>
+            <h2>Selected <em>projects.</em></h2>
+          </div>
+          <a className="portfolio-button" href="https://github.com/RAJUMATH9663">GitHub profile <ArrowUpRight size={17} /></a>
+        </div>
+        <div className="work-controls">
+          <div className="work-filters" role="group" aria-label="Filter projects">
+            {FILTER_TABS.map((tab) => (
+              <button key={tab} type="button" aria-pressed={filter === tab} onClick={() => {
+                setFilter(tab);
+                setCurrent(0);
+              }}>{tab}</button>
+            ))}
+          </div>
+          <div className="work-pagination" role="group" aria-label="Browse projects">
+            <button type="button" aria-label="Previous project" disabled={current === 0} onClick={() => setCurrent(current - 1)}><ArrowLeft size={19} /></button>
+            <span aria-live="polite">{current + 1} / {projects.length}</span>
+            <button type="button" aria-label="Next project" disabled={current === projects.length - 1} onClick={() => setCurrent(current + 1)}><ArrowRight size={19} /></button>
+          </div>
+        </div>
+        <article key={project.number} className="work-card">
+          <div className={`work-art work-art-${project.number}`} aria-hidden="true">
+            <div className="project-orbit"><i /><i /></div>
+            <div className="project-core"><Icon strokeWidth={1.2} /></div>
+            <span className="project-node node-start">{project.tags[0]}</span>
+            <span className="project-node node-end">{project.tags[1]}</span>
+          </div>
+          <div className="work-copy">
+            <p className="portfolio-kicker">{project.category}</p>
+            <h3>{project.name}</h3>
+            <p>{project.description}</p>
+            <ul className="work-tags" aria-label="Technology stack">
+              {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
+            </ul>
+            <a className="portfolio-button primary" href={project.url}>{project.linkLabel} <ArrowUpRight size={17} /></a>
+          </div>
+        </article>
+        <div className="delivered">
+          <h3>Freelance &amp; delivered work</h3>
+          <ul>{DELIVERED.map(({ name, description, url }) => (
+            <li key={name}>
+              {url ? <a href={url}>{name} <ArrowUpRight aria-hidden="true" size={16} /></a> : <strong>{name}</strong>}
+              <span>{description}</span>
+            </li>
+          ))}</ul>
+        </div>
       </div>
     </section>
   );
