@@ -1,0 +1,154 @@
+.papers {
+  position: relative;
+  z-index: 2;
+  overflow: clip;
+  padding-block: clamp(72px, 9vw, 132px);
+  border-top: 1px solid var(--line);
+  /* Faint ruled lines, like a notebook page. */
+  background:
+    linear-gradient(rgb(29 29 31 / 4.5%) 1px, transparent 1px) 0 0 / 100% 64px,
+    var(--surface);
+}
+.papers > .portfolio-frame { position: relative; }
+.papers-head { max-width: 760px; }
+.portfolio .papers-head h2 { margin-top: .12em; }
+.papers-lede { margin: 16px 0 0; color: var(--secondary); font-size: clamp(1rem, 1.25vw, 1.12rem); line-height: 1.65; }
+
+.papers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin-top: clamp(36px, 5vw, 60px); }
+.paper {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--canvas);
+  box-shadow: 0 30px 60px -45px rgb(29 29 31 / 35%);
+}
+.paper-figure {
+  position: relative;
+  padding: 22px 22px 10px;
+  background:
+    radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--tone) 12%, transparent), transparent 60%),
+    radial-gradient(rgb(29 29 31 / 7%) .8px, transparent 1px) 0 0 / 16px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.paper-no {
+  position: absolute;
+  right: 18px;
+  top: 10px;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--tone) 30%, var(--line));
+  font-size: 4.6rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.06em;
+}
+.fig { display: block; width: 100%; max-height: 210px; }
+.paper-body { display: flex; flex-direction: column; flex: 1; padding: clamp(22px, 2.6vw, 36px); }
+.paper-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--tone);
+  font: 600 .74rem/1 ui-monospace, monospace;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.paper-field span { margin-left: auto; color: var(--muted); }
+.portfolio .paper h3 {
+  margin: 16px 0 0;
+  font-size: clamp(1.25rem, 1.8vw, 1.65rem);
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.paper-question {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tone) 6%, var(--canvas));
+}
+.paper-question svg { flex-shrink: 0; color: var(--tone); }
+.paper-question p { margin: 0; color: var(--ink); font-size: 1.02rem; font-style: italic; line-height: 1.55; }
+.paper-keys { display: flex; flex-wrap: wrap; gap: 7px; margin: 18px 0 0; padding: 0; list-style: none; }
+.paper-keys li {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--secondary);
+  font: 500 .72rem/1.5 ui-monospace, monospace;
+}
+.portfolio .paper-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-size: .92rem;
+  font-weight: 700;
+  text-align: left;
+}
+.paper-keys { margin-bottom: 22px; }
+.paper-toggle svg { color: var(--tone); }
+.paper-toggle[aria-expanded=true] svg { rotate: 180deg; }
+/* Height animates via grid rows, so the panel opens smoothly to its natural size. */
+.paper-method { display: grid; grid-template-rows: 0fr; }
+.paper-method[data-open] { grid-template-rows: 1fr; }
+.paper-method > div { overflow: hidden; }
+.paper-method p { margin: 0; padding-top: 12px; color: var(--secondary); line-height: 1.7; }
+
+/* Figure styling. */
+.fig-forecast { fill: none; stroke: var(--tone); stroke-width: 2.5; stroke-linecap: round; }
+.fig-forecast-ghost { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; opacity: .2; }
+.fig-server rect { fill: var(--canvas); stroke: var(--line); stroke-width: 1.5; }
+.fig-led { fill: #1a9e4b; }
+.fig-vm { fill: color-mix(in srgb, var(--tone) 70%, #fff); }
+.fig-claim { fill: var(--canvas); stroke: var(--line); stroke-width: 1.5; }
+.fig-claim-line, .fig-doc-line { fill: rgb(29 29 31 / 14%); }
+.fig-link { fill: none; stroke: color-mix(in srgb, var(--tone) 55%, transparent); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.fig-verdict.is-ok { fill: #1a9e4b; }
+.fig-verdict.is-bad { fill: #d4341c; }
+.fig-mark { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.fig-doc rect:first-child { fill: color-mix(in srgb, var(--tone) 8%, var(--canvas)); stroke: color-mix(in srgb, var(--tone) 35%, var(--line)); stroke-width: 1.5; }
+
+@media (max-width: 900px) { .papers-grid { grid-template-columns: 1fr; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .paper { transition: translate .45s var(--ease), box-shadow .45s var(--ease); }
+  .paper:hover { translate: 0 -6px; box-shadow: 0 40px 70px -40px color-mix(in srgb, var(--tone) 45%, transparent); }
+  .paper-toggle svg { transition: rotate .35s var(--ease); }
+  .paper-method { transition: grid-template-rows .45s var(--ease); }
+
+  .papers:not([data-visible]) :is(.papers-head > *, .paper) { opacity: 0; }
+  .papers[data-visible] .papers-head > * { animation: papers-rise .7s var(--ease) both; }
+  .papers[data-visible] .paper { animation: papers-rise .8s calc(.15s + var(--i) * .14s) var(--ease) both; }
+
+  /* Figures play once when the section arrives. */
+  .fig-forecast { stroke-dasharray: 420; stroke-dashoffset: 420; }
+  .papers[data-visible] .fig-forecast { animation: fig-draw 1.6s .5s var(--ease) forwards; }
+  .papers[data-visible] .fig-vm { animation: fig-hop .8s calc(1.4s + var(--k) * .12s) var(--ease) both; }
+  .papers[data-visible] .fig-server.is-spare rect { animation: fig-off .6s 2.4s var(--ease) both; }
+  .papers[data-visible] .fig-server.is-spare .fig-led { animation: fig-led-off .4s 2.4s both; }
+  .fig-link { stroke-dashoffset: 60; opacity: 0; }
+  .papers[data-visible] .fig-link { animation: fig-link .7s calc(.7s + var(--k) * .35s) var(--ease) forwards; }
+  .fig-verdict, .fig-mark { transform-box: fill-box; transform-origin: center; }
+  .papers[data-visible] :is(.fig-verdict, .fig-mark) { animation: fig-pop .5s calc(1.2s + var(--k) * .35s) var(--ease) both; }
+}
+@keyframes papers-rise { from { opacity: 0; translate: 0 30px; } to { opacity: 1; translate: 0 0; } }
+@keyframes fig-draw { to { stroke-dashoffset: 0; } }
+@keyframes fig-hop { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
+@keyframes fig-off { to { fill: var(--surface); stroke-dasharray: 4 4; opacity: .55; } }
+@keyframes fig-led-off { to { fill: var(--muted); } }
+@keyframes fig-link { to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes fig-pop { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .fig-vm { translate: var(--dx) var(--dy); }
+  .fig-server.is-spare rect { fill: var(--surface); stroke-dasharray: 4 4; opacity: .55; }
+}

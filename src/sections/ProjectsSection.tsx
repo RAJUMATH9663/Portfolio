@@ -1,4 +1,3 @@
-import ScrollScene from '../components/ScrollScene';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Brain, BusFront, Home, ServerCog, type LucideIcon } from 'lucide-react';
 import {
@@ -46,13 +45,6 @@ const LOGOS: Record<string, SimpleIcon> = {
 };
 const FILTER_TABS = ['All', 'Full-stack', 'AI / Backend', 'Mobile'] as const;
 type Filter = (typeof FILTER_TABS)[number];
-const DELIVERED = [
-  { name: 'NXRA Digital', description: 'Digital agency website', url: 'https://nxra-digital.vercel.app/' },
-  { name: 'Pallaki Residency', description: 'Hotel and hospitality website', url: 'https://pallaki-residency.vercel.app/' },
-  { name: 'Chetana 2026', description: 'College memories site', url: 'https://chetana-2026-batch.vercel.app/' },
-  { name: 'Farm Voice Report', description: 'Voice-based farm reporting tool', url: 'https://farm-voice-report.vercel.app/' },
-  { name: 'Sachin Influence Media', description: 'Influencer tracking, audience insights, and performance reporting' },
-];
 const pad = (n: number) => String(n).padStart(2, '0');
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 
@@ -193,7 +185,6 @@ export default function ProjectsSection() {
   };
 
   return (
-    <>
       <section ref={section} id="projects" className="projx" aria-labelledby="projx-title">
         <div className="projx-stage">
           <div className="portfolio-frame projx-head">
@@ -244,19 +235,5 @@ export default function ProjectsSection() {
           </div>
         </div>
       </section>
-      <ScrollScene id="delivered">
-        <section className="portfolio-frame delivered-section">
-          <div className="delivered">
-            <h3>Freelance &amp; delivered work</h3>
-            <ul>{DELIVERED.map(({ name, description, url }) => (
-              <li key={name}>
-                {url ? <a href={url}>{name} <ArrowUpRight aria-hidden="true" size={16} /></a> : <strong>{name}</strong>}
-                <span>{description}</span>
-              </li>
-            ))}</ul>
-          </div>
-        </section>
-      </ScrollScene>
-    </>
   );
 }

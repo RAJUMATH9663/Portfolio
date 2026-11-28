@@ -1,4 +1,3 @@
-import ScrollScene from './components/ScrollScene';
 import NameIntro from './components/NameIntro';
 import { ArrowUpRight } from 'lucide-react';
 import HeroSection from './sections/HeroSection';
@@ -10,7 +9,8 @@ import SkillsSection from './sections/SkillsSection';
 import ProjectsSection from './sections/ProjectsSection';
 import ResearchSection from './sections/ResearchSection';
 import ExperienceSection from './sections/ExperienceSection';
-import FooterSection from './sections/FooterSection';
+import DeliveredWork from './sections/DeliveredWork';
+import ContactSection from './sections/ContactSection';
 
 export default function App() {
   return (
@@ -29,23 +29,8 @@ export default function App() {
         <NameIntro />
         <div className="hero-group"><HeroSection /><SkillsMarquee /></div>
         <AboutSection /><EducationJourney /><Certifications /><SkillsSection /><ProjectsSection />
-        <ResearchSection /><ExperienceSection />
+        <DeliveredWork /><ResearchSection /><ExperienceSection /><ContactSection />
       </main>
-      <ScrollScene id="contact">
-        <section className="portfolio-frame portfolio-contact">
-          <p className="portfolio-kicker">Basavan Bagewadi, Karnataka</p>
-          <h2>Get in <em>touch.</em></h2>
-          <div className="portfolio-actions">
-            <a className="portfolio-button primary" href="mailto:rajumthpt@gmail.com">rajumthpt@gmail.com <ArrowUpRight size={17} /></a>
-            <a className="portfolio-button" href="tel:+919663319527">+91 96633 19527</a>
-          </div>
-          <div className="contact-social">
-            <a href="https://github.com/RAJUMATH9663">GitHub <ArrowUpRight size={16} /></a>
-            <a href="https://www.linkedin.com/in/rajashekhar-matapati-4b5909244">LinkedIn <ArrowUpRight size={16} /></a>
-          </div>
-        </section>
-        <FooterSection />
-      </ScrollScene>
     </div>
   );
 }

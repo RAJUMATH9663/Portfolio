@@ -1,223 +1,120 @@
-import { useState, type FormEvent } from 'react';
-import FadeIn from '../components/FadeIn';
-import { Mail, MapPin, Sparkles, Send, CheckCircle, Github, FileText } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { ArrowUp, ArrowUpRight, Check, Clock, Copy, Mail, MapPin, Phone } from 'lucide-react';
+import { siGithub, siLinkedin } from 'simple-icons';
+import './ContactSection.css';
+
+const EMAIL = 'rajumthpt@gmail.com';
+const PHONE = '+91 96633 19527';
+const SOCIAL = [
+  { name: 'GitHub', handle: '@RAJUMATH9663', url: 'https://github.com/RAJUMATH9663', icon: siGithub, tone: '#f5f5f7' },
+  { name: 'LinkedIn', handle: 'Rajashekhar Matapati', url: 'https://www.linkedin.com/in/rajashekhar-matapati-4b5909244', icon: siLinkedin, tone: '#0A66C2' },
+];
+const istTime = () => new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).format(new Date());
 
 export default function ContactSection() {
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
-  const [submitted, setSubmitted] = useState(false);
+  const section = useRef<HTMLElement>(null);
+  const [copied, setCopied] = useState(false);
+  const [time, setTime] = useState(istTime);
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) return;
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      setFormData({ name: '', email: '', message: '' });
-    }, 6000);
+  useEffect(() => {
+    const block = section.current;
+    if (!block) return;
+    let timer = 0;
+    // Only tick the clock while the section is on screen.
+    const watch = new IntersectionObserver(([entry]) => {
+      window.clearInterval(timer);
+      if (entry.isIntersecting) {
+        block.setAttribute('data-visible', '');
+        setTime(istTime());
+        timer = window.setInterval(() => setTime(istTime()), 30_000);
+      }
+    }, { threshold: .15 });
+    watch.observe(block);
+    return () => { watch.disconnect(); window.clearInterval(timer); };
+  }, []);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch { window.location.href = `mailto:${EMAIL}`; }
+  };
+
+  // Magnetic pull: the button leans toward the pointer while it is nearby.
+  const pull = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== 'mouse') return;
+    const zone = event.currentTarget;
+    const box = zone.getBoundingClientRect();
+    zone.style.setProperty('--mx', `${((event.clientX - box.left - box.width / 2) * .12).toFixed(1)}px`);
+    zone.style.setProperty('--my', `${((event.clientY - box.top - box.height / 2) * .3).toFixed(1)}px`);
+  };
+  const release = (event: PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.style.setProperty('--mx', '0px');
+    event.currentTarget.style.setProperty('--my', '0px');
   };
 
   return (
-    <section
-      id="contact"
-      className="relative flex flex-col items-center px-6 sm:px-10 md:px-16 py-24 sm:py-32"
-      style={{ backgroundColor: '#0C0C0C' }}
-    >
-      <div className="max-w-5xl w-full mx-auto flex flex-col items-center gap-16">
-        {/* Section Header */}
-        <div className="flex flex-col items-center text-center gap-3">
-          <FadeIn delay={0} y={40}>
-            <span className="text-xs sm:text-sm uppercase tracking-[0.25em] text-[#B600A8] font-mono">
-              Get In Touch
-            </span>
-            <h2
-              className="hero-heading font-black uppercase leading-none tracking-tight mt-2"
-              style={{ fontSize: 'clamp(2.5rem, 8vw, 110px)' }}
-            >
-              Let&rsquo;s Connect
-            </h2>
-            <p className="text-sm sm:text-base text-[#D7E2EA]/80 max-w-2xl mx-auto mt-4 font-light leading-relaxed">
-              Looking for a Backend or AI Engineer? Let&rsquo;s discuss how my experience can bring value to your team.
-            </p>
-          </FadeIn>
+    <section ref={section} id="contact" className="cta" aria-labelledby="cta-title">
+      <div className="cta-glow" aria-hidden="true" />
+      <div className="portfolio-frame cta-inner">
+        <p className="cta-status"><i aria-hidden="true" />Open to freelance projects</p>
+        <h2 id="cta-title" className="cta-title">
+          <span>Let’s build</span>
+          <span>something <em>together.</em></span>
+        </h2>
+        <p className="cta-lede">Have a project, a role or a question? Send me a message and I’ll get back to you.</p>
+
+        <div className="cta-actions">
+          <div className="cta-magnet" onPointerMove={pull} onPointerLeave={release}>
+            <a className="cta-email" href={`mailto:${EMAIL}`}>
+              <Mail size={20} aria-hidden="true" />
+              <span>{EMAIL}</span>
+              <span className="cta-email-arrow" aria-hidden="true"><ArrowUpRight size={18} /></span>
+            </a>
+          </div>
+          <button type="button" className="cta-copy" onClick={copy} aria-live="polite">
+            {copied ? <><Check size={17} aria-hidden="true" />Copied</> : <><Copy size={17} aria-hidden="true" />Copy email</>}
+          </button>
         </div>
 
-        {/* Availability Banner */}
-        <FadeIn delay={0.15} y={20} className="w-full">
-          <div className="p-6 rounded-2xl bg-gradient-to-r from-[#18011F] via-[#141416] to-[#18011F] border border-emerald-500/40 text-left flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
-            <div className="flex items-center gap-3">
-              <span className="relative flex h-3 w-3 flex-shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-              </span>
-              <div>
-                <h4 className="font-bold text-sm sm:text-base text-white uppercase tracking-wider">
-                  Currently Available
-                </h4>
-                <p className="text-xs sm:text-sm text-[#D7E2EA]/75 mt-0.5">
-                  I&apos;m actively looking for Backend / AI Engineer roles. Open to remote, hybrid, and on-site opportunities across India and globally.
-                </p>
-              </div>
-            </div>
-            <a
-              href="mailto:rajumthpt@gmail.com"
-              className="flex-shrink-0 text-xs font-mono font-semibold uppercase tracking-wider px-4 py-2 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30 transition-colors"
-            >
-              Email Directly &rarr;
-            </a>
+        <div className="cta-grid">
+          <a className="cta-tile" href="tel:+919663319527">
+            <Phone size={20} aria-hidden="true" />
+            <span className="cta-tile-label">Phone</span>
+            <span className="cta-tile-value">{PHONE}</span>
+          </a>
+          <div className="cta-tile">
+            <MapPin size={20} aria-hidden="true" />
+            <span className="cta-tile-label">Based in</span>
+            <span className="cta-tile-value">Basavan Bagewadi, Karnataka</span>
           </div>
-        </FadeIn>
-
-        {/* Contact Info Cards Grid */}
-        <FadeIn delay={0.25} y={30} className="w-full">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Email Card */}
-            <a
-              href="mailto:rajumthpt@gmail.com"
-              className="p-6 rounded-2xl bg-[#141416]/90 border border-[#D7E2EA]/15 backdrop-blur-md flex flex-col gap-3 hover:border-[#B600A8] transition-all group shadow-lg"
-            >
-              <div className="w-10 h-10 rounded-xl bg-[#B600A8]/20 text-[#B600A8] flex items-center justify-center group-hover:scale-110 transition-transform">
-                <Mail size={20} />
-              </div>
-              <span className="text-xs font-mono uppercase tracking-wider text-[#D7E2EA]/60">
-                Direct Email
-              </span>
-              <span className="text-base font-semibold text-[#D7E2EA] group-hover:text-[#B600A8] transition-colors">
-                rajumthpt@gmail.com
-              </span>
-            </a>
-
-            {/* Location Card */}
-            <div className="p-6 rounded-2xl bg-[#141416]/90 border border-[#D7E2EA]/15 backdrop-blur-md flex flex-col gap-3 shadow-lg">
-              <div className="w-10 h-10 rounded-xl bg-[#7621B0]/20 text-[#7621B0] flex items-center justify-center">
-                <MapPin size={20} />
-              </div>
-              <span className="text-xs font-mono uppercase tracking-wider text-[#D7E2EA]/60">
-                Location
-              </span>
-              <span className="text-base font-semibold text-[#D7E2EA]">
-                Vijayapura, Karnataka, India
-              </span>
-            </div>
-
-            {/* Availability Card */}
-            <div className="p-6 rounded-2xl bg-[#141416]/90 border border-[#D7E2EA]/15 backdrop-blur-md flex flex-col gap-3 shadow-lg">
-              <div className="w-10 h-10 rounded-xl bg-[#BE4C00]/20 text-orange-400 flex items-center justify-center">
-                <Sparkles size={20} />
-              </div>
-              <span className="text-xs font-mono uppercase tracking-wider text-[#D7E2EA]/60">
-                Work Mode
-              </span>
-              <span className="text-base font-semibold text-[#D7E2EA]">
-                Remote, Hybrid & On-Site
-              </span>
-            </div>
+          <div className="cta-tile">
+            <Clock size={20} aria-hidden="true" />
+            <span className="cta-tile-label">Local time (IST)</span>
+            <span className="cta-tile-value"><time>{time}</time></span>
           </div>
-        </FadeIn>
-
-        {/* Interactive Contact Form */}
-        <FadeIn delay={0.35} y={30} className="w-full">
-          <div className="p-8 sm:p-10 rounded-3xl bg-[#141416]/80 border border-[#D7E2EA]/15 backdrop-blur-md shadow-2xl">
-            <h3 className="text-xl sm:text-2xl font-bold uppercase tracking-wide text-white mb-6 text-center">
-              Send a Message
-            </h3>
-
-            {submitted ? (
-              <div className="p-8 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex flex-col items-center gap-3 text-center">
-                <CheckCircle size={40} className="text-emerald-400" />
-                <h4 className="text-lg font-bold text-white uppercase tracking-wide">
-                  Message Sent Successfully!
-                </h4>
-                <p className="text-sm text-[#D7E2EA]/80 max-w-md">
-                  Thank you for reaching out, Rajashekhar will get back to you shortly.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div className="flex flex-col gap-2">
-                    <label className="text-xs font-mono uppercase tracking-wider text-[#D7E2EA]/70">
-                      Your Name
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="John Doe"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="px-4 py-3 rounded-xl bg-[#0C0C0C] border border-[#D7E2EA]/20 text-[#D7E2EA] placeholder-[#D7E2EA]/30 focus:outline-none focus:border-[#B600A8] transition-colors text-sm"
-                    />
-                  </div>
-
-                  <div className="flex flex-col gap-2">
-                    <label className="text-xs font-mono uppercase tracking-wider text-[#D7E2EA]/70">
-                      Email Address
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      placeholder="john@example.com"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="px-4 py-3 rounded-xl bg-[#0C0C0C] border border-[#D7E2EA]/20 text-[#D7E2EA] placeholder-[#D7E2EA]/30 focus:outline-none focus:border-[#B600A8] transition-colors text-sm"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <label className="text-xs font-mono uppercase tracking-wider text-[#D7E2EA]/70">
-                    Message
-                  </label>
-                  <textarea
-                    required
-                    rows={4}
-                    placeholder="Hello Rajashekhar, I would like to discuss..."
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="px-4 py-3 rounded-xl bg-[#0C0C0C] border border-[#D7E2EA]/20 text-[#D7E2EA] placeholder-[#D7E2EA]/30 focus:outline-none focus:border-[#B600A8] transition-colors text-sm resize-none"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="mt-2 inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-white font-medium uppercase tracking-widest text-xs sm:text-sm transition-transform duration-300 hover:scale-105 active:scale-95 shadow-lg"
-                  style={{
-                    background:
-                      'linear-gradient(123deg, #18011F 7%, #B600A8 37%, #7621B0 72%, #BE4C00 100%)',
-                  }}
-                >
-                  <Send size={16} />
-                  <span>Send Message</span>
-                </button>
-              </form>
-            )}
-          </div>
-        </FadeIn>
-
-        {/* Quick Social Links */}
-        <FadeIn delay={0.45} y={20}>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <a
-              href="https://github.com/RajashekharMatapati"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#141416] border border-[#D7E2EA]/20 text-[#D7E2EA] text-xs uppercase font-mono tracking-wider hover:border-[#B600A8] transition-all"
-            >
-              <Github size={16} className="text-[#B600A8]" />
-              <span>GitHub</span>
+          {SOCIAL.map(({ name, handle, url, icon, tone }) => (
+            <a key={name} className="cta-tile cta-social" href={url} target="_blank" rel="noreferrer" style={{ '--tone': tone } as CSSProperties}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon.path} /></svg>
+              <span className="cta-tile-label">{name}</span>
+              <span className="cta-tile-value">{handle}</span>
+              <ArrowUpRight className="cta-tile-arrow" size={18} aria-hidden="true" />
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
-            <a
-              href="https://www.rajashekarmatapati.in/resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#141416] border border-[#D7E2EA]/20 text-[#D7E2EA] text-xs uppercase font-mono tracking-wider hover:border-[#B600A8] transition-all"
-            >
-              <FileText size={16} className="text-orange-400" />
-              <span>Resume PDF</span>
-            </a>
-          </div>
-        </FadeIn>
+          ))}
+        </div>
       </div>
+
+      <footer className="cta-footer">
+        <div className="portfolio-frame">
+          <span className="cta-mark" aria-hidden="true">RAJASHEKHAR</span>
+          <div className="cta-footer-row">
+            <span>© {new Date().getFullYear()} Rajashekhar I Matapati</span>
+            <a href="#home">Back to top <ArrowUp size={16} aria-hidden="true" /></a>
+          </div>
+        </div>
+      </footer>
     </section>
   );
 }
-
