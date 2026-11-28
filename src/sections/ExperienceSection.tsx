@@ -1,3 +1,4 @@
+import ScrollScene from '../components/ScrollScene';
 const jobs = [
   {
     role: 'Software Engineer, Full-Stack Development & QA', company: 'V G Parekh', period: 'Mar 2026 – Present',
@@ -21,17 +22,19 @@ const jobs = [
 
 export default function ExperienceSection() {
   return (
-    <section id="experience" className="portfolio-frame experience-section">
-      <h2>Work <em>experience.</em></h2>
-      <div className="experience-list">{jobs.map((job) => (
-        <article key={job.company} className="experience-card">
-          <div className="job-meta"><p className="portfolio-kicker">{job.company}</p><p>{job.period}</p></div>
-          <div><h3>{job.role}</h3>
-            <ul className="job-highlights">{job.highlights.map((point) => <li key={point}>{point}</li>)}</ul>
-            <ul className="work-tags" aria-label="Skills used">{job.skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
-          </div>
-        </article>
-      ))}</div>
-    </section>
+    <ScrollScene id="experience">
+      <section className="portfolio-frame experience-section">
+        <h2>Work <em>experience.</em></h2>
+        <div className="experience-list">{jobs.map((job) => (
+          <article key={job.company} className="experience-card">
+            <div className="job-meta"><p className="portfolio-kicker">{job.company}</p><p>{job.period}</p></div>
+            <div><h3>{job.role}</h3>
+              <ul className="job-highlights">{job.highlights.map((point) => <li key={point}>{point}</li>)}</ul>
+              <ul className="work-tags" aria-label="Skills used">{job.skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
+            </div>
+          </article>
+        ))}</div>
+      </section>
+    </ScrollScene>
   );
 }

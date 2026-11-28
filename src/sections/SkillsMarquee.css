@@ -1,0 +1,62 @@
+/* The hero holds (sticky; its top is set in JS) while this band slides over it. */
+.hero-group > .portfolio-intro { position: sticky; }
+
+.skills-marquee {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: clamp(4px, 1vw, 12px);
+  padding-block: clamp(14px, 2.2vw, 26px);
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+  background: var(--canvas);
+  box-shadow: 0 -34px 60px -34px rgb(29 29 31 / 16%);
+}
+.marquee-row { overflow: hidden; }
+.marquee-track {
+  display: flex;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.marquee-item {
+  display: flex;
+  align-items: center;
+  gap: .3em;
+  padding-right: .62em;
+  color: var(--ink);
+  font-size: clamp(1.2rem, 2.5vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+}
+.marquee-logo { flex-shrink: 0; width: .74em; height: .74em; }
+.marquee-sep {
+  flex-shrink: 0;
+  width: .15em;
+  height: .15em;
+  margin-left: .48em;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.marquee-row.is-outline .marquee-item {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--ink);
+  font-weight: 700;
+  letter-spacing: -.03em;
+}
+.marquee-row.is-outline .marquee-logo { width: .66em; height: .66em; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track { animation: marquee-left 52s linear infinite paused; }
+  .marquee-row.is-outline .marquee-track { animation-name: marquee-right; animation-duration: 60s; }
+  .skills-marquee[data-running] .marquee-track { animation-play-state: running; }
+  .skills-marquee[data-running]:hover .marquee-track { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-row { overflow-x: auto; }
+}
+@keyframes marquee-left { from { translate: 0 0; } to { translate: -50% 0; } }
+@keyframes marquee-right { from { translate: -50% 0; } to { translate: 0 0; } }

@@ -1,0 +1,164 @@
+.scene-portal { display: none; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .scroll-scene[data-pinned] {
+    position: relative;
+    isolation: isolate;
+    --scene-progress: 0;
+    --scene-color: var(--canvas);
+  }
+  :is(#skills, #research).scroll-scene[data-pinned] { --scene-color: var(--surface); }
+
+  /* The spacer supplies native scroll distance. The stage rests at its bottom
+     edge, so expanded articles and short landscape viewports remain readable. */
+  .scroll-scene[data-pinned]::after {
+    content: '';
+    display: block;
+    height: var(--scene-hold);
+  }
+  .scroll-scene[data-pinned] > .scene-stage {
+    position: sticky;
+    top: var(--scene-top);
+    min-height: var(--scene-window);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: var(--scene-color);
+  }
+  .scroll-scene[data-pinned] > .scene-stage::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    pointer-events: none;
+    transform: scaleX(var(--scene-progress));
+    transform-origin: left;
+    background: linear-gradient(90deg, transparent, var(--line) 22%, var(--accent));
+  }
+
+  /* A live view of the incoming section, framed by three successive planes.
+     The crop uses the visible window so a long article enters at its top. */
+  .scroll-scene[data-entering] { pointer-events: none; }
+  .scroll-scene[data-entering] > .scene-stage {
+    pointer-events: auto;
+    transform-origin: 50% calc(var(--scene-window) / 2);
+    transform: translateY(var(--portal-y)) scale(var(--portal-scale));
+    clip-path: inset(0 0 var(--portal-crop) round var(--portal-radius));
+    opacity: var(--portal-opacity);
+  }
+  .scroll-scene[data-leaving] > .scene-stage {
+    transform: translateY(var(--exit-y));
+    opacity: var(--exit-opacity);
+  }
+  .scroll-scene[data-entering] > .scene-portal {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--scene-window);
+    overflow: clip;
+    pointer-events: none;
+    transform: translateY(var(--portal-y));
+    opacity: var(--portal-ink);
+    background: radial-gradient(ellipse at center, rgb(0 113 227 / 8%), rgb(245 245 247 / 65%) 74%, transparent);
+  }
+  .scene-portal i {
+    position: absolute;
+    inset: 0;
+    border: 2px solid rgb(0 102 204 / 32%);
+    border-radius: var(--portal-radius);
+    box-shadow: 0 0 40px rgb(0 113 227 / 9%), inset 0 0 36px rgb(0 113 227 / 7%);
+    transform: scale(var(--portal-scale));
+  }
+  .scene-portal i:nth-child(2) { transform: scale(calc(var(--portal-scale) * 1.38)); opacity: .65; }
+  .scene-portal i:nth-child(3) { transform: scale(calc(var(--portal-scale) * 1.92)); opacity: .35; }
+
+  #education[data-pinned] .journey,
+  #certifications[data-pinned] .credentials,
+  #delivered[data-pinned] .delivered {
+    margin-block: 0;
+    padding-block: clamp(32px, 6vh, 72px);
+  }
+  #education[data-pinned] { margin-top: clamp(48px, 7vw, 100px); }
+  #delivered[data-pinned] .delivered-section { padding-bottom: 0; }
+  #contact[data-pinned] .portfolio-contact {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Each phase starts partway through the same scroll gesture. Everything
+     stays in the accessibility tree and every control works at every phase. */
+  .scroll-scene[data-pinned] :is(
+    .journey-heading, .education-entry, .credentials h3, .credential-list > div,
+    .toolkit h2, .skill-select button, .skill-group, .skill-tags li,
+    .work-heading, .work-controls, .work-card, .work-copy, .delivered h3, .delivered li,
+    .research-section h2, .research-card, .experience-section h2, .job-meta, .job-highlights li,
+    .experience-card .work-tags, .portfolio-contact h2, .portfolio-contact .portfolio-actions,
+    .contact-social, .portfolio-footer .portfolio-frame
+  ) {
+    --revealed: clamp(0, calc((var(--scene-progress) - var(--phase, 0)) * 3), 1);
+    translate: 0 calc((1 - var(--revealed)) * 16px);
+    opacity: calc(.76 + var(--revealed) * .24);
+  }
+  .scroll-scene[data-pinned] :is(.journey-heading, .credentials h3, .toolkit h2,
+    .work-heading, .delivered h3, .research-section h2, .experience-section h2, .portfolio-contact h2) {
+    scale: calc(.91 + var(--revealed) * .09);
+    transform-origin: left center;
+  }
+  .scroll-scene[data-pinned] :is(.education-entry, .work-card, .research-card) {
+    scale: calc(.95 + var(--revealed) * .05);
+    transform-origin: center;
+  }
+  .scroll-scene[data-pinned] :is(.credential-list > div, .delivered li) {
+    position: relative;
+    translate: calc((1 - var(--revealed)) * 20px) 0;
+  }
+  .scroll-scene[data-pinned] :is(.credential-list > div, .delivered li)::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, var(--accent), var(--line) 65%);
+    transform: scaleX(var(--revealed));
+    transform-origin: left;
+  }
+
+  .scroll-scene[data-pinned] :is(.journey ol, .credential-list, .skill-select, .skill-tags,
+    .delivered ul, .research-grid, .job-highlights) > :nth-child(1) { --phase: .05; }
+  .scroll-scene[data-pinned] :is(.journey ol, .credential-list, .skill-select, .skill-tags,
+    .delivered ul, .research-grid, .job-highlights) > :nth-child(2) { --phase: .20; }
+  .scroll-scene[data-pinned] :is(.journey ol, .credential-list, .skill-select, .skill-tags,
+    .delivered ul, .job-highlights) > :nth-child(3) { --phase: .34; }
+  .scroll-scene[data-pinned] :is(.credential-list, .skill-select, .skill-tags, .delivered ul) > :nth-child(4) { --phase: .43; }
+  .scroll-scene[data-pinned] :is(.skill-select, .skill-tags, .delivered ul) > :nth-child(n+5) { --phase: .54; }
+  .scroll-scene[data-pinned] :is(.skill-select, .skill-tags) > :nth-child(n+6) { --phase: .62; }
+  .scroll-scene[data-pinned] :is(.work-controls, .skill-group, .job-meta) { --phase: .12; }
+  .scroll-scene[data-pinned] :is(.work-card, .portfolio-contact .portfolio-actions) { --phase: .22; }
+  .scroll-scene[data-pinned] :is(.work-copy, .contact-social) { --phase: .43; }
+  .scroll-scene[data-pinned] :is(.experience-card .work-tags, .portfolio-footer .portfolio-frame) { --phase: .60; }
+  #education[data-pinned] .journey li:nth-child(3) { --phase: .58; }
+  #education[data-pinned] .journey li:not(:last-child)::after {
+    animation: none;
+    transform: scaleY(clamp(0, calc((var(--scene-progress) - var(--phase)) * 2.3), 1));
+  }
+  #certifications[data-pinned] .credential-list > :last-child,
+  #research[data-pinned] .research-grid > :last-child { --phase: .56; }
+  #experience[data-pinned] .job-highlights > :last-child { --phase: .49; }
+  #projects[data-pinned] .project-orbit {
+    rotate: calc((var(--scene-progress) - 1) * -24deg);
+    scale: calc(.87 + var(--scene-progress) * .13);
+  }
+  #research[data-pinned] details[open] > p { animation: rise-in .32s var(--ease); }
+
+  @media (max-width: 680px) {
+    .scroll-scene[data-pinned] :is(.credential-list > div, .delivered li) {
+      translate: 0 calc((1 - var(--revealed)) * 12px);
+    }
+  }
+}
+
+@media print {
+  .scroll-scene > .scene-stage { position: static; display: block; }
+}

@@ -1,3 +1,4 @@
+import ScrollScene from '../components/ScrollScene';
 const papers = [
   {
     field: 'Cloud computing',
@@ -15,23 +16,25 @@ const papers = [
 
 export default function ResearchSection() {
   return (
-    <section id="research" className="research-section">
-      <div className="portfolio-frame">
-        <h2>Research <em>papers.</em></h2>
-        <div className="research-grid">
-          {papers.map((paper) => (
-            <article className="research-card" key={paper.title}>
-              <p className="portfolio-kicker">{paper.field}</p>
-              <h3>{paper.title}</h3>
-              <p>{paper.question}</p>
-              <details>
-                <summary>Method and evaluation</summary>
-                <p>{paper.method}</p>
-              </details>
-            </article>
-          ))}
+    <ScrollScene id="research">
+      <section className="research-section">
+        <div className="portfolio-frame">
+          <h2>Research <em>papers.</em></h2>
+          <div className="research-grid">
+            {papers.map((paper) => (
+              <article className="research-card" key={paper.title}>
+                <p className="portfolio-kicker">{paper.field}</p>
+                <h3>{paper.title}</h3>
+                <p>{paper.question}</p>
+                <details>
+                  <summary>Method and evaluation</summary>
+                  <p>{paper.method}</p>
+                </details>
+              </article>
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </ScrollScene>
   );
 }

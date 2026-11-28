@@ -1,0 +1,124 @@
+/* Four screens of travel: the opening title, then one chapter per qualification. */
+.journey-warp {
+  position: relative;
+  height: calc(100svh * 4.8);
+  background: #08080a;
+  color: #f5f5f7;
+}
+.journey-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+.journey-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; }
+.journey-chapters { margin: 0; padding: 0; list-style: none; }
+
+.journey-panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(980px, calc(100% - 32px));
+  text-align: center;
+  transform: translate(-50%, -50%);
+  will-change: transform, opacity, filter;
+}
+.journey-chapters .journey-panel { opacity: 0; visibility: hidden; }
+.journey-kicker {
+  margin: 0 0 18px;
+  color: rgb(245 245 247 / 55%);
+  font: 600 .74rem/1.4 ui-monospace, monospace;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+}
+.journey-kicker span { color: #8ea2ff; margin-right: .5em; }
+.portfolio .journey-intro h2 {
+  margin: 0 auto;
+  max-width: 22ch;
+  font-size: clamp(1.9rem, 4.2vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  color: #f5f5f7;
+  text-wrap: balance;
+}
+.journey-hint {
+  margin: 26px 0 0;
+  color: rgb(245 245 247 / 38%);
+  font: 600 .7rem/1 ui-monospace, monospace;
+  letter-spacing: .32em;
+  text-transform: uppercase;
+}
+.portfolio .journey-panel h3 {
+  margin: 0;
+  font-size: clamp(2.3rem, 6.2vw, 5.6rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -.045em;
+  color: #fff;
+  text-wrap: balance;
+}
+.journey-detail {
+  margin: 18px auto 0;
+  max-width: 44ch;
+  color: rgb(245 245 247 / 66%);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  line-height: 1.6;
+}
+.journey-result {
+  display: inline-block;
+  margin: 22px 0 0;
+  padding: 7px 16px;
+  border: 1px solid rgb(142 162 255 / 35%);
+  border-radius: 999px;
+  background: rgb(76 110 245 / 14%);
+  color: #c9d3ff;
+  font-size: .92rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.journey-progress {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(22px, 5svh, 52px);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  color: rgb(245 245 247 / 45%);
+  font: 600 .74rem/1 ui-monospace, monospace;
+  letter-spacing: .14em;
+}
+.journey-count { white-space: nowrap; }
+.journey-count b { color: #fff; }
+.journey-dashes { display: flex; gap: 8px; }
+.journey-dash {
+  width: 26px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(245 245 247 / 18%);
+  transition: background-color .35s var(--ease);
+}
+.journey-dash[data-on] { background: #8ea2ff; }
+
+/* Reduced motion: no pinning or travel, the chapters read as a simple list. */
+.journey-warp[data-still] { height: auto; }
+.journey-warp[data-still] .journey-stage {
+  position: relative;
+  height: auto;
+  display: grid;
+  gap: 72px;
+  padding-block: 120px;
+}
+.journey-warp[data-still] .journey-panel {
+  position: static;
+  margin-inline: auto;
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+}
+.journey-warp[data-still] .journey-chapters { display: grid; gap: 72px; }
+.journey-warp[data-still] .journey-hint,
+.journey-warp[data-still] .journey-progress { display: none; }

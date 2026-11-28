@@ -1,0 +1,225 @@
+/* --tone is the active area's colour; everything accent-coloured follows it. */
+.stack {
+  --tone: var(--accent);
+  position: relative;
+  z-index: 2; /* above the Projects section's rising portal preview */
+  overflow: clip;
+  padding-block: clamp(72px, 9vw, 132px);
+  border-top: 1px solid var(--line);
+  background: var(--canvas);
+}
+.stack::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgb(29 29 31 / 9%) 1px, transparent 1.4px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 20%, transparent 75%);
+}
+.stack::after {
+  content: '';
+  position: absolute;
+  top: -180px;
+  right: -160px;
+  width: 620px;
+  height: 620px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--tone) 13%, transparent), transparent 66%);
+  transition: background .6s var(--ease);
+}
+.stack > .portfolio-frame { position: relative; z-index: 1; }
+
+.stack-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px; }
+.portfolio .stack-head h2 { margin-top: .12em; }
+.portfolio .stack-head h2 em { color: var(--tone); transition: color .5s var(--ease); }
+.stack-total {
+  margin: 0 0 .6em;
+  color: var(--secondary);
+  font: 600 .78rem/1.4 ui-monospace, monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.stack-total strong { color: var(--ink); font-size: 1.5em; margin-right: .2em; }
+
+/* Tabs with a highlight pill that slides to the selected one. */
+.stack-tabs {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  margin-top: clamp(28px, 4vw, 48px);
+  padding: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 75%);
+  backdrop-filter: blur(10px);
+}
+.stack-tabs::-webkit-scrollbar { display: none; }
+.stack-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--iw, 0);
+  height: var(--ih, 0);
+  translate: var(--ix, 0) var(--iy, 0);
+  border-radius: 999px;
+  background: var(--tone);
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--tone) 80%, transparent);
+}
+.portfolio .stack-tabs button {
+  position: relative;
+  z-index: 1;
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  color: var(--secondary);
+  font-size: .86rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.stack-tabs button small {
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--secondary);
+  font: 700 .7rem/1.5 ui-monospace, monospace;
+}
+.portfolio .stack-tabs button:is(:hover, :focus-visible):not([aria-selected=true]) { color: var(--ink); }
+.portfolio .stack-tabs button[aria-selected=true] { color: #fff; }
+.stack-tabs button[aria-selected=true] small { background: rgb(255 255 255 / 22%); color: #fff; }
+
+/* The panel: area summary on the left, skill tiles on the right. */
+.stack-panel {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) 2fr;
+  gap: clamp(24px, 4vw, 64px);
+  margin-top: 16px;
+  padding: clamp(22px, 3.4vw, 48px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: rgb(255 255 255 / 85%);
+  box-shadow: 0 40px 80px -50px rgb(29 29 31 / 30%);
+}
+.stack-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(420px circle at var(--mx) var(--my), color-mix(in srgb, var(--tone) 10%, transparent), transparent 65%);
+}
+.stack-info { display: flex; flex-direction: column; }
+.stack-step { margin: 0; color: var(--tone); font: 700 .85rem/1 ui-monospace, monospace; letter-spacing: .1em; }
+.stack-step span { color: var(--muted); }
+.portfolio .stack-info h3 {
+  margin: 18px 0 0;
+  font-size: clamp(1.7rem, 3vw, 2.7rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+.stack-blurb { margin: 16px 0 0; color: var(--secondary); line-height: 1.65; max-width: 36ch; }
+.stack-note {
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border-left: 2px solid var(--tone);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+  color: var(--secondary);
+  font-size: .88rem;
+}
+.stack-meter { margin-top: auto; padding-top: 28px; }
+.stack-meter::before { content: ''; display: block; height: 3px; border-radius: 3px; background: var(--surface); }
+.stack-meter span {
+  display: block;
+  height: 3px;
+  margin-top: -3px;
+  border-radius: 3px;
+  background: var(--tone);
+  transition: width .6s var(--ease);
+}
+
+.stack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
+  gap: 12px;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stack-skill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--canvas);
+}
+.stack-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--brand) 11%, var(--canvas));
+  color: var(--brand);
+}
+.stack-mark svg { width: 22px; height: 22px; }
+.stack-skill:not(.is-practice) .stack-mark svg { fill: currentColor; }
+.stack-name { color: var(--ink); font-size: .92rem; font-weight: 650; line-height: 1.25; }
+
+@media (max-width: 900px) {
+  .stack-panel { grid-template-columns: 1fr; }
+  .stack-tabs { border-radius: 22px; }
+  .portfolio .stack-tabs button { flex: 0 0 auto; }
+}
+@media (max-width: 600px) {
+  .stack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stack-skill { padding: 10px; gap: 10px; min-height: 56px; }
+  .stack-mark { width: 34px; height: 34px; border-radius: 10px; }
+  .stack-mark svg { width: 19px; height: 19px; }
+  .stack-name { font-size: .84rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stack-indicator { transition: translate .5s var(--ease), width .5s var(--ease), height .5s var(--ease), background-color .5s var(--ease), box-shadow .5s var(--ease); }
+  .stack-skill { transition: translate .3s var(--ease), border-color .3s, box-shadow .3s var(--ease); }
+  .stack-skill:hover {
+    translate: 0 -4px;
+    border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+    box-shadow: 0 18px 30px -18px color-mix(in srgb, var(--brand) 70%, transparent);
+  }
+  .stack-mark { transition: scale .35s var(--ease), rotate .35s var(--ease); }
+  .stack-skill:hover .stack-mark { scale: 1.1; rotate: -6deg; }
+
+  /* Switching areas: the summary slides in and the tiles pop in one by one. */
+  .stack-info > * { animation: stack-rise .5s var(--ease) both; }
+  .stack-info > :nth-child(2) { animation-delay: .04s; }
+  .stack-info > :nth-child(3) { animation-delay: .08s; }
+  .stack-skill { animation: stack-pop .5s calc(var(--i) * 45ms) var(--ease) backwards; }
+
+  /* First arrival on screen. */
+  .stack:not([data-visible]) :is(.stack-head > *, .stack-tabs, .stack-panel) { opacity: 0; }
+  .stack[data-visible] :is(.stack-head > *, .stack-tabs, .stack-panel) { animation: stack-rise .8s var(--ease) both; }
+  .stack[data-visible] .stack-tabs { animation-delay: .1s; }
+  .stack[data-visible] .stack-panel { animation-delay: .2s; }
+}
+@keyframes stack-rise { from { opacity: 0; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
+@keyframes stack-pop { from { opacity: 0; translate: 0 16px; scale: .92; } to { opacity: 1; translate: 0 0; scale: 1; } }

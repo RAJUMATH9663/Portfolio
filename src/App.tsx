@@ -1,6 +1,11 @@
+import ScrollScene from './components/ScrollScene';
+import NameIntro from './components/NameIntro';
 import { ArrowUpRight } from 'lucide-react';
 import HeroSection from './sections/HeroSection';
+import SkillsMarquee from './sections/SkillsMarquee';
 import AboutSection from './sections/AboutSection';
+import EducationJourney from './sections/EducationJourney';
+import Certifications from './sections/Certifications';
 import SkillsSection from './sections/SkillsSection';
 import ProjectsSection from './sections/ProjectsSection';
 import ResearchSection from './sections/ResearchSection';
@@ -21,9 +26,13 @@ export default function App() {
         </nav>
       </header>
       <main>
-        <HeroSection /><AboutSection /><SkillsSection /><ProjectsSection />
+        <NameIntro />
+        <div className="hero-group"><HeroSection /><SkillsMarquee /></div>
+        <AboutSection /><EducationJourney /><Certifications /><SkillsSection /><ProjectsSection />
         <ResearchSection /><ExperienceSection />
-        <section id="contact" className="portfolio-frame portfolio-contact">
+      </main>
+      <ScrollScene id="contact">
+        <section className="portfolio-frame portfolio-contact">
           <p className="portfolio-kicker">Basavan Bagewadi, Karnataka</p>
           <h2>Get in <em>touch.</em></h2>
           <div className="portfolio-actions">
@@ -35,8 +44,8 @@ export default function App() {
             <a href="https://www.linkedin.com/in/rajashekhar-matapati-4b5909244">LinkedIn <ArrowUpRight size={16} /></a>
           </div>
         </section>
-      </main>
-      <FooterSection />
+        <FooterSection />
+      </ScrollScene>
     </div>
   );
 }
