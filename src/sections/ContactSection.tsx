@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { ArrowUp, ArrowUpRight, Check, Clock, Copy, Mail, MapPin, Phone } from 'lucide-react';
 import { siGithub, siLinkedin } from 'simple-icons';
+import ContactForm from './ContactForm';
 import './ContactSection.css';
 
 const EMAIL = 'rajumthpt@gmail.com';
@@ -15,6 +16,20 @@ export default function ContactSection() {
   const section = useRef<HTMLElement>(null);
   const [copied, setCopied] = useState(false);
   const [time, setTime] = useState(istTime);
+  const [visits, setVisits] = useState<number | null>(null);
+
+  useEffect(() => {
+    const counted = sessionStorage.getItem('portfolio_visited') === '1';
+    fetch('/api/visits', { method: counted ? 'GET' : 'POST' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.visits === 'number') {
+          setVisits(data.visits);
+          if (!counted) sessionStorage.setItem('portfolio_visited', '1');
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const block = section.current;
@@ -78,6 +93,8 @@ export default function ContactSection() {
           </button>
         </div>
 
+        <ContactForm />
+
         <div className="cta-grid">
           <a className="cta-tile" href="tel:+919663319527">
             <Phone size={20} aria-hidden="true" />
@@ -111,6 +128,7 @@ export default function ContactSection() {
           <span className="cta-mark" aria-hidden="true">RAJASHEKHAR</span>
           <div className="cta-footer-row">
             <span>© {new Date().getFullYear()} Rajashekhar I Matapati</span>
+            {visits !== null && <span>{visits.toLocaleString()} visits</span>}
             <a href="#home">Back to top <ArrowUp size={16} aria-hidden="true" /></a>
           </div>
         </div>

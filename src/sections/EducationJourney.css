@@ -22,7 +22,7 @@
   width: min(980px, calc(100% - 32px));
   text-align: center;
   transform: translate(-50%, -50%);
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 .journey-chapters .journey-panel { opacity: 0; visibility: hidden; }
 .journey-kicker {

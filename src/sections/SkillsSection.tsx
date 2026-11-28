@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import {
   Brain, Boxes, Code, Database, DatabaseZap, FileLock, FlaskConical, Gauge, GitPullRequest, KeyRound, Layers,
   Network, RefreshCcw, ServerCog, ShieldCheck, Shuffle, TestTube, UserCheck, Webhook, Workflow, type LucideIcon,
@@ -51,21 +51,31 @@ export default function SkillsSection() {
   const category = categories[active];
 
   // Slide the highlight pill under the active tab, and keep that tab in view on small screens.
-  useLayoutEffect(() => {
+  useEffect(() => {
     const list = tabs.current;
     if (!list) return;
+    let raf = 0;
     const place = () => {
+      raf = 0;
       const tab = list.children[active + 1] as HTMLElement | undefined;
       if (!tab) return;
-      list.style.setProperty('--ix', `${tab.offsetLeft}px`);
-      list.style.setProperty('--iy', `${tab.offsetTop}px`);
-      list.style.setProperty('--iw', `${tab.offsetWidth}px`);
-      list.style.setProperty('--ih', `${tab.offsetHeight}px`);
+      const left = tab.offsetLeft;
+      const top = tab.offsetTop;
+      const width = tab.offsetWidth;
+      const height = tab.offsetHeight;
+      list.style.setProperty('--ix', `${left}px`);
+      list.style.setProperty('--iy', `${top}px`);
+      list.style.setProperty('--iw', `${width}px`);
+      list.style.setProperty('--ih', `${height}px`);
     };
-    place();
-    const sizes = new ResizeObserver(place);
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(place); };
+    schedule();
+    const sizes = new ResizeObserver(schedule);
     sizes.observe(list);
-    return () => sizes.disconnect();
+    return () => {
+      cancelAnimationFrame(raf);
+      sizes.disconnect();
+    };
   }, [active]);
 
   useEffect(() => {

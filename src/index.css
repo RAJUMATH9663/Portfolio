@@ -20,10 +20,9 @@ body { margin: 0; color: var(--ink); font-family: -apple-system, BlinkMacSystemF
 ::selection { background: var(--accent); color: var(--canvas); }
 .portfolio { overflow-wrap: break-word; }
 .portfolio-frame { width: min(1360px, 100% - clamp(36px, 10vw, 160px)); margin-inline: auto; }
-.portfolio section { scroll-margin-top: 70px; }
+.portfolio section { scroll-margin-top: 88px; }
 .portfolio :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .portfolio a { color: var(--link); }
-.portfolio .portfolio-brand { color: var(--ink); }
 .portfolio a, .portfolio button { -webkit-tap-highlight-color: transparent; }
 .portfolio-kicker, .project-node, .work-pagination span {
   font: 600 .73rem/1.55 ui-monospace, monospace;
@@ -45,21 +44,7 @@ body { margin: 0; color: var(--ink); font-family: -apple-system, BlinkMacSystemF
 }
 
 /* The fine rule below the navigation doubles as a reading-position indicator. */
-.portfolio-header { position: sticky; top: 0; z-index: 50; background: rgb(245 245 247 / 94%); border-bottom: 1px solid var(--line); backdrop-filter: blur(14px); }
-.nav-inner, .portfolio-links, .nav-contact, .portfolio-button, .portfolio-footer a { display: flex; align-items: center; }
-.nav-inner { justify-content: space-between; min-height: 68px; gap: 12px; }
-.portfolio-brand { font: 700 1.8rem/1 'Segoe UI', Arial, sans-serif; letter-spacing: -.085em; }
-.portfolio-brand span { color: var(--accent); }
-.portfolio-links { gap: clamp(12px, 3vw, 44px); }
-.portfolio-links a, .nav-contact { font-size: clamp(.72rem, 1.3vw, .88rem); }
-.portfolio-links a { position: relative; padding-block: 12px; }
-.portfolio-links a::after, .portfolio-footer a::after {
-  content: ''; position: absolute; inset: auto 0 6px; height: 1px;
-  background: currentColor; transform: scaleX(0); transform-origin: left;
-}
-.portfolio-links a:is(:hover, :focus-visible)::after, .portfolio-footer a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
-.nav-contact { gap: .45rem; border: 1px solid var(--line); border-radius: 30px; padding: 8px 13px; }
-.nav-contact:is(:hover, :focus-visible) { background: var(--accent); color: var(--canvas); border-color: var(--accent); }
+.portfolio-button { display: flex; align-items: center; }
 
 .portfolio-intro { position: relative; isolation: isolate; overflow: clip; background: var(--canvas); }
 .portfolio-overview, .portfolio-about, .experience-section, .portfolio-contact { border-top: 1px solid var(--line); }
@@ -202,9 +187,7 @@ body { margin: 0; color: var(--ink); font-family: -apple-system, BlinkMacSystemF
 .delivered-section { padding-bottom: clamp(48px, 7vw, 100px); }
 
 @media (max-width: 680px) {
-  .nav-inner { flex-wrap: wrap; padding-top: 10px; gap: 0; }
-  .portfolio-links { order: 3; width: 100%; justify-content: space-between; }
-  .portfolio section, .scroll-scene, #overview { scroll-margin-top: 105px; }
+  .portfolio section, .scroll-scene, #overview { scroll-margin-top: 84px; }
   .research-grid { grid-template-columns: 1fr; }
   .about-grid, .journey, .toolkit-panel, .work-card, .experience-card, .education { grid-template-columns: 1fr; }
   .skill-select { grid-template-columns: 1fr 1fr; }
@@ -220,9 +203,6 @@ body { margin: 0; color: var(--ink); font-family: -apple-system, BlinkMacSystemF
   .portfolio-stats dd { order: 0; }
 }
 @media (max-width: 390px) {
-  .nav-contact { padding: 6px 8px; }
-  .portfolio-links { gap: 10px; }
-  .nav-inner { gap: 6px; }
 }
 
 /* Idle pages draw no animation frames. Motion follows entry, scrolling or interaction. */
@@ -248,9 +228,8 @@ body { margin: 0; color: var(--ink); font-family: -apple-system, BlinkMacSystemF
   .journey li::after { transform: scaleY(0); }
   .journey li[data-visible]::after { animation: trace-milestone .8s var(--ease) both; }
   .portfolio a, .portfolio button { transition: color .2s, border-color .24s, background-color .24s; }
-  .portfolio-button::before, .portfolio-links a::after, .portfolio-footer a::after,
-  .portfolio-button svg, .nav-contact svg, .portfolio-footer svg { transition: transform .32s var(--ease); }
-  .portfolio-button:is(:hover, :focus-visible) svg, .nav-contact:is(:hover, :focus-visible) svg { transform: translate(2px,-2px); }
+  .portfolio-button::before, .portfolio-button svg { transition: transform .32s var(--ease); }
+  .portfolio-button:is(:hover, :focus-visible) svg { transform: translate(2px,-2px); }
   .portfolio-footer a:is(:hover, :focus-visible) svg { transform: translateY(-3px); }
   .work-copy > *, .project-node { animation: rise-in .42s var(--ease) both; }
   .work-copy h3, .node-start { animation-delay: .06s; }
@@ -264,7 +243,6 @@ body { margin: 0; color: var(--ink); font-family: -apple-system, BlinkMacSystemF
     .work-card:hover .project-orbit { transform: rotate(-16deg) scale(1.07); }
   }
   @supports (animation-timeline: scroll()) {
-    .portfolio-header::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg,var(--accent),var(--link)); transform-origin: left; animation: fill-across linear both; animation-timeline: scroll(root); }
   }
   @supports (animation-timeline: view()) {
     .journey li { view-timeline-name: --milestone; }

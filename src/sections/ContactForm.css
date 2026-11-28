@@ -1,0 +1,141 @@
+/* Glass form card on the dark contact stage. */
+.cf {
+  position: relative;
+  width: min(760px, 100%);
+  margin: clamp(40px, 6vw, 72px) auto 0;
+  padding: clamp(22px, 3.4vw, 40px);
+  border: 1px solid rgb(255 255 255 / 11%);
+  border-radius: 28px;
+  background: linear-gradient(160deg, rgb(255 255 255 / 7%), rgb(255 255 255 / 2.5%));
+  box-shadow: 0 50px 100px -50px rgb(0 113 227 / 45%);
+  text-align: left;
+}
+.cf-head h3 { margin: 0; color: #fff; font-size: clamp(1.4rem, 2.2vw, 1.8rem); font-weight: 800; letter-spacing: -.035em; }
+.cf-head p { margin: 6px 0 0; color: rgb(245 245 247 / 55%); font-size: .92rem; }
+
+.cf-topics { margin: 24px 0 0; padding: 0; border: 0; }
+.cf-topics legend { margin-bottom: 10px; color: rgb(245 245 247 / 55%); font: 600 .7rem/1.4 ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; }
+.cf-topics > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.cf-chip { position: relative; cursor: pointer; }
+.cf-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.cf-chip span {
+  display: inline-block;
+  padding: 9px 15px;
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 999px;
+  color: rgb(245 245 247 / 75%);
+  font-size: .85rem;
+  font-weight: 600;
+  transition: background-color .25s, border-color .25s, color .25s;
+}
+.cf-chip:hover span { border-color: rgb(255 255 255 / 35%); color: #fff; }
+.cf-chip input:checked + span { border-color: #8ea2ff; background: rgb(142 162 255 / 18%); color: #fff; }
+.cf-chip input:focus-visible + span { outline: 2px solid #8ea2ff; outline-offset: 3px; }
+
+.cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+.cf-message { margin-top: 14px; }
+
+/* Floating labels: the label rests inside the field and lifts on focus or input. */
+.cf-field { position: relative; }
+.cf-field :is(input, textarea) {
+  display: block;
+  width: 100%;
+  padding: 24px 16px 10px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 16px;
+  background: rgb(10 10 13 / 55%);
+  color: #fff;
+  font: inherit;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color .25s, box-shadow .25s, background-color .25s;
+}
+.cf-field textarea { min-height: 150px; padding-bottom: 30px; resize: vertical; }
+.cf-field label {
+  position: absolute;
+  left: 17px;
+  top: 17px;
+  color: rgb(245 245 247 / 50%);
+  font-size: 1rem;
+  pointer-events: none;
+  transform-origin: left top;
+  transition: translate .25s var(--ease), scale .25s var(--ease), color .25s;
+}
+.cf-field :is(input, textarea):focus { border-color: #8ea2ff; background: rgb(10 10 13 / 75%); box-shadow: 0 0 0 4px rgb(142 162 255 / 16%); }
+.cf-field :is(input, textarea):is(:focus, :not(:placeholder-shown)) + label { translate: 0 -10px; scale: .76; color: #8ea2ff; }
+.cf-field.has-error :is(input, textarea) { border-color: #f87171; }
+.cf-field.has-error :is(input, textarea):focus { box-shadow: 0 0 0 4px rgb(248 113 113 / 16%); }
+.cf-field.has-error label { color: #fca5a5; }
+.cf-error { display: flex; align-items: center; gap: 6px; margin: 7px 0 0 4px; color: #fca5a5; font-size: .8rem; }
+.cf-count { position: absolute; right: 14px; top: 122px; color: rgb(245 245 247 / 35%); font: 500 .7rem/1 ui-monospace, monospace; }
+.cf-message .cf-count { top: auto; bottom: 12px; }
+.cf-message.has-error .cf-count { bottom: 38px; }
+
+.cf-honey { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.cf-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 14px; margin-top: 22px; }
+.cf-fail { display: flex; flex: 1 1 280px; align-items: flex-start; gap: 8px; margin: 0; color: #fca5a5; font-size: .85rem; line-height: 1.5; }
+.cf-fail svg { flex-shrink: 0; margin-top: 2px; }
+.portfolio .cf a { color: #8ea2ff; }
+.portfolio .cf-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 24px;
+  border-radius: 999px;
+  background: linear-gradient(100deg, #0071e3, #7b3fc4);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  box-shadow: 0 18px 40px -16px rgb(0 113 227 / 80%);
+}
+.portfolio .cf-submit:disabled { padding-right: 24px; opacity: .8; cursor: progress; }
+.cf-submit-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgb(255 255 255 / 20%); }
+
+.cf-done { display: grid; justify-items: center; text-align: center; padding-block: clamp(36px, 6vw, 60px); }
+.cf-done-icon {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #fff;
+  box-shadow: 0 0 0 10px rgb(34 197 94 / 14%), 0 20px 50px -14px rgb(34 197 94 / 70%);
+}
+.cf-done h3 { margin: 22px 0 0; color: #fff; font-size: clamp(1.4rem, 2.4vw, 1.9rem); font-weight: 800; letter-spacing: -.03em; }
+.cf-done p { max-width: 44ch; margin: 10px 0 0; color: rgb(245 245 247 / 65%); line-height: 1.6; }
+.portfolio .cf-again {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  padding: 11px 18px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 999px;
+  color: #fff;
+  font-size: .88rem;
+  font-weight: 650;
+}
+.portfolio .cf-again:is(:hover, :focus-visible) { background: rgb(255 255 255 / 8%); }
+
+@media (max-width: 640px) {
+  .cf-row { grid-template-columns: 1fr; }
+  .cf-foot { justify-content: stretch; }
+  .portfolio .cf-submit { width: 100%; justify-content: space-between; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio .cf-submit { transition: translate .3s var(--ease), box-shadow .3s var(--ease), filter .3s; }
+  .portfolio .cf-submit:enabled:hover { translate: 0 -2px; filter: brightness(1.08); box-shadow: 0 24px 46px -16px rgb(0 113 227 / 90%); }
+  .cf-submit-icon { transition: translate .3s var(--ease); }
+  .portfolio .cf-submit:enabled:hover .cf-submit-icon { translate: 3px 0; }
+  .cf-spin { animation: cf-spin .8s linear infinite; }
+  .cf-error { animation: cf-shake .4s var(--ease); }
+  .cf-done-icon { animation: cf-pop .6s var(--ease) both; }
+  .cf-done :is(h3, p, button) { animation: cf-rise .6s .15s var(--ease) both; }
+}
+@keyframes cf-spin { to { rotate: 360deg; } }
+@keyframes cf-shake { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
+@keyframes cf-pop { from { scale: .3; opacity: 0; } 70% { scale: 1.08; } to { scale: 1; opacity: 1; } }
+@keyframes cf-rise { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }

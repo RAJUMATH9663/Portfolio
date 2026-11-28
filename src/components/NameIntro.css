@@ -24,20 +24,26 @@
   height: 100%;
   display: block;
 }
+.name-intro-tunnel {
+  opacity: 0;
+  transition: opacity .45s var(--ease);
+}
+.name-intro-tunnel[data-ready] { opacity: 1; }
 .name-intro-paper { fill: var(--canvas); }
 
-/* A bright rim around the opening; the stage mask cuts its inside away. */
+/* A bright rim around the opening; scales via transform so it stays GPU-composited. */
 .name-intro-light {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 0;
-  height: 0;
+  width: 200px;
+  height: 200px;
   border-radius: 50%;
   pointer-events: none;
   opacity: 0;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 0 0 2px rgb(255 255 255 / 90%), 0 0 70px 26px rgb(255 255 255 / 55%);
+  transform: translate3d(-50%, -50%, 0) scale(0);
+  will-change: transform, opacity;
+  background: radial-gradient(circle, transparent 62%, rgb(255 255 255 / 92%) 66%, rgb(255 255 255 / 45%) 72%, transparent 82%);
 }
 .name-intro-stage[data-opening] { pointer-events: none; }
 .name-intro-stage[data-open] { visibility: hidden; }

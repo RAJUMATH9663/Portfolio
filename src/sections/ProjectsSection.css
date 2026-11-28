@@ -53,6 +53,7 @@
 
 /* The row of cards. Side padding lets the first and last card reach the centre. */
 .projx-track {
+  position: relative;
   display: flex;
   gap: clamp(18px, 2.4vw, 36px);
   padding-inline: calc((100% - var(--card-w)) / 2);
@@ -69,9 +70,22 @@
   border: 1px solid rgb(255 255 255 / 10%);
   border-radius: 28px;
   background: linear-gradient(160deg, rgb(255 255 255 / 6%), rgb(255 255 255 / 2%));
-  box-shadow: 0 40px 90px -40px color-mix(in srgb, var(--tone) calc(var(--near) * 55%), transparent);
-  scale: calc(.9 + var(--near) * .1);
-  opacity: calc(.42 + var(--near) * .58);
+  /* Scale and opacity are written by JS each frame; on their own layer they only composite. */
+  position: relative;
+  isolation: isolate;
+  will-change: transform, opacity;
+  box-shadow: 0 40px 90px -50px rgb(0 0 0 / 80%);
+}
+/* The coloured glow fades with distance from the centre (opacity only, no repaint). */
+.projx-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(80% 60% at 30% 100%, color-mix(in srgb, var(--tone) 22%, transparent), transparent 70%);
+  opacity: var(--near);
+  will-change: opacity;
 }
 
 .proj-visual { position: relative; padding: clamp(16px, 2vw, 26px); }
@@ -121,6 +135,7 @@
   line-height: 1;
   letter-spacing: -.06em;
   translate: calc(var(--d) * -60px) 0;
+  will-change: translate;
 }
 .proj-rings { position: absolute; inset: 0; display: grid; place-items: center; }
 .proj-rings i {
@@ -146,6 +161,7 @@
   color: #fff;
   box-shadow: 0 0 60px color-mix(in srgb, var(--tone) 45%, transparent), inset 0 1px 0 rgb(255 255 255 / 14%);
   translate: calc(var(--d) * -14px) 0;
+  will-change: translate;
 }
 .proj-core svg { width: 50%; height: auto; }
 
@@ -158,14 +174,14 @@
   padding: 7px 12px;
   border: 1px solid rgb(255 255 255 / 12%);
   border-radius: 999px;
-  background: rgb(20 20 26 / 82%);
-  backdrop-filter: blur(6px);
+  background: #16161c;
   color: rgb(245 245 247 / 88%);
   font-size: .76rem;
   font-weight: 650;
   white-space: nowrap;
   box-shadow: 0 10px 24px -12px rgb(0 0 0 / 70%);
   translate: calc(var(--d) * var(--depth) * -34px) 0;
+  will-change: translate;
 }
 .proj-chip svg { width: 15px; height: 15px; }
 .chip-0 { left: 8%; top: 16%; }

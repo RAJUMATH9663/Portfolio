@@ -54,8 +54,7 @@
   scrollbar-width: none;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgb(255 255 255 / 75%);
-  backdrop-filter: blur(10px);
+  background: rgb(255 255 255 / 94%);
 }
 .stack-tabs::-webkit-scrollbar { display: none; }
 .stack-indicator {

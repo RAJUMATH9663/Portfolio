@@ -57,26 +57,32 @@ export default function ExperienceSection() {
     const block = section.current, list = line.current;
     if (!block || !list) return;
     const stops = Array.from(list.querySelectorAll<HTMLElement>('.xp-job'));
-    let pending = 0;
+    let pending = 0, near = false, lastProgress = '';
     const paint = () => {
       pending = 0;
+      // Measure everything first, then write, so the frame lays out only once.
       const box = list.getBoundingClientRect();
       const reach = window.innerHeight * .62;
-      const progress = Math.min(1, Math.max(0, (reach - box.top) / box.height));
-      list.style.setProperty('--xp-progress', progress.toFixed(4));
-      stops.forEach((stop) => stop.toggleAttribute('data-reached', stop.getBoundingClientRect().top < reach));
+      const reached = stops.map((stop) => stop.getBoundingClientRect().top < reach);
+      const progress = Math.min(1, Math.max(0, (reach - box.top) / box.height)).toFixed(4);
+      if (progress !== lastProgress) { lastProgress = progress; list.style.setProperty('--xp-progress', progress); }
+      stops.forEach((stop, i) => { if (stop.hasAttribute('data-reached') !== reached[i]) stop.toggleAttribute('data-reached', reached[i]); });
     };
-    const request = () => { if (!pending) pending = requestAnimationFrame(paint); };
+    // Scroll work only runs while the timeline is close to the screen.
+    const request = () => { if (near && !pending) pending = requestAnimationFrame(paint); };
     const watch = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) block.setAttribute('data-visible', '');
     }, { threshold: .1 });
     watch.observe(block);
+    const proximity = new IntersectionObserver(([entry]) => { near = entry.isIntersecting; paint(); }, { rootMargin: '30% 0px' });
+    proximity.observe(block);
     window.addEventListener('scroll', request, { passive: true });
     window.addEventListener('resize', request);
     paint();
     return () => {
       cancelAnimationFrame(pending);
       watch.disconnect();
+      proximity.disconnect();
       window.removeEventListener('scroll', request);
       window.removeEventListener('resize', request);
     };

@@ -88,68 +88,105 @@ export default function ProjectsSection() {
 
   // Desktop: vertical scroll drives the cards sideways while the stage is pinned.
   // Phones and reduced motion: a native swipe carousel with snap points.
+  // Performance: geometry is measured once (on resize), so each scroll frame does
+  // pure arithmetic and writes only transform/opacity, which the GPU composites.
   useLayoutEffect(() => {
     const block = section.current, row = track.current;
     if (!block || !row) return;
     const query = window.matchMedia('(min-width: 861px) and (prefers-reduced-motion: no-preference)');
-    let pending = 0;
+    let pending = 0, active = false, top = 0, base = 0, mid = 0;
+    let cards: HTMLElement[] = [];
+    let centers: number[] = [];
+    let widths: number[] = [];
+    const last: number[] = [];
 
     const paint = () => {
       pending = 0;
-      const cards = Array.from(row.children) as HTMLElement[];
-      let progress: number;
+      let progress: number, shift: number;
       if (mode.current === 'pin') {
-        const rect = block.getBoundingClientRect();
-        progress = travel.current > 0 ? clamp(-rect.top / travel.current) : 0;
-        row.style.transform = `translate3d(${(-progress * travel.current).toFixed(1)}px, 0, 0)`;
+        progress = travel.current > 0 ? clamp((window.scrollY - top) / travel.current) : 0;
+        shift = progress * travel.current;
+        row.style.transform = `translate3d(${(-shift).toFixed(1)}px, 0, 0)`;
       } else {
         const max = row.scrollWidth - row.clientWidth;
-        progress = max > 0 ? clamp(row.scrollLeft / max) : 0;
+        shift = row.scrollLeft;
+        progress = max > 0 ? clamp(shift / max) : 0;
       }
-      // Cards ease toward full size as they reach the middle; parallax inside the visual.
-      const mid = document.documentElement.clientWidth / 2;
-      cards.forEach((card) => {
-        const box = card.getBoundingClientRect();
-        const d = clamp((box.left + box.width / 2 - mid) / box.width, -1.5, 1.5);
+      // Cards ease toward full size near the middle; their stack chips drift with parallax.
+      cards.forEach((card, i) => {
+        const d = clamp((base + centers[i] - shift - mid) / widths[i], -1.5, 1.5);
+        if (Math.abs(d - (last[i] ?? 9)) < .002) return;
+        last[i] = d;
+        const near = 1 - Math.min(1, Math.abs(d));
+        card.style.transform = `scale(${(.9 + near * .1).toFixed(4)})`;
+        card.style.opacity = (.42 + near * .58).toFixed(3);
         card.style.setProperty('--d', d.toFixed(3));
-        card.style.setProperty('--near', (1 - Math.min(1, Math.abs(d))).toFixed(3));
+        card.style.setProperty('--near', near.toFixed(3));
       });
       if (bar.current) bar.current.style.transform = `scaleX(${(cards.length > 1 ? progress : 1).toFixed(4)})`;
       const index = Math.round(progress * (cards.length - 1));
       setCurrent((prev) => (prev === index ? prev : index));
     };
-    const request = () => { if (!pending) pending = requestAnimationFrame(paint); };
+    const request = () => { if (active && !pending) pending = requestAnimationFrame(paint); };
     const measure = () => {
-      mode.current = query.matches ? 'pin' : 'swipe';
-      block.dataset.mode = mode.current;
-      if (mode.current === 'pin') {
+      const nextMode = query.matches ? 'pin' : 'swipe';
+      const nextCards = Array.from(row.children) as HTMLElement[];
+      const nextCenters = nextCards.map((card) => card.offsetLeft + card.offsetWidth / 2);
+      const nextWidths = nextCards.map((card) => card.offsetWidth || 1);
+      const nextTravel = nextMode === 'pin' && nextCards.length
+        ? Math.max(0, nextCards[nextCards.length - 1].offsetLeft - nextCards[0].offsetLeft)
+        : 0;
+      const blockTop = block.getBoundingClientRect().top + window.scrollY;
+      const rowLeft = row.getBoundingClientRect().left;
+      const rowMatrix = nextMode === 'pin' ? new DOMMatrix(getComputedStyle(row).transform).m41 : 0;
+      const clientMid = document.documentElement.clientWidth / 2;
+
+      mode.current = nextMode;
+      cards = nextCards;
+      centers = nextCenters;
+      widths = nextWidths;
+      travel.current = nextTravel;
+      last.length = 0;
+      top = blockTop;
+      base = rowLeft - rowMatrix;
+      mid = clientMid;
+
+      block.dataset.mode = nextMode;
+      if (nextMode === 'pin') {
         row.scrollLeft = 0;
-        // Distance from the first card's centre to the last card's centre.
-        const first = row.firstElementChild as HTMLElement | null;
-        const last = row.lastElementChild as HTMLElement | null;
-        travel.current = first && last ? Math.max(0, last.offsetLeft - first.offsetLeft) : 0;
-        block.style.height = `calc(100svh + ${travel.current}px)`;
+        block.style.height = `calc(100svh + ${nextTravel}px)`;
       } else {
-        travel.current = 0;
         row.style.transform = '';
         block.style.height = '';
       }
       paint();
     };
-    const sizes = new ResizeObserver(measure);
+    let resizeRaf = 0;
+    const scheduleMeasure = () => {
+      if (!resizeRaf) resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; measure(); });
+    };
+    // Only listen while the section is near the screen.
+    const near = new IntersectionObserver(([entry]) => {
+      active = entry.isIntersecting;
+      if (active) { scheduleMeasure(); request(); }
+    }, { rootMargin: '25% 0px' });
+    near.observe(block);
+    const sizes = new ResizeObserver(scheduleMeasure);
     sizes.observe(row);
     window.addEventListener('scroll', request, { passive: true });
-    window.addEventListener('resize', measure);
+    window.addEventListener('resize', scheduleMeasure);
     row.addEventListener('scroll', request, { passive: true });
-    query.addEventListener('change', measure);
-    measure();
+    query.addEventListener('change', scheduleMeasure);
+    scheduleMeasure();
     return () => {
       cancelAnimationFrame(pending);
+      cancelAnimationFrame(resizeRaf);
+      near.disconnect();
       sizes.disconnect();
       window.removeEventListener('scroll', request);
-      window.removeEventListener('resize', measure);
+      window.removeEventListener('resize', scheduleMeasure);
       row.removeEventListener('scroll', request);
-      query.removeEventListener('change', measure);
+      query.removeEventListener('change', scheduleMeasure);
     };
   }, [filter]);
 
@@ -174,7 +211,7 @@ export default function ProjectsSection() {
       window.scrollTo({ top: top + (count > 1 ? target / (count - 1) : 0) * travel.current, behavior });
     } else {
       const card = row.children[target] as HTMLElement;
-      row.scrollTo({ left: card.offsetLeft - row.offsetLeft, behavior });
+      row.scrollTo({ left: card.offsetLeft + card.offsetWidth / 2 - row.clientWidth / 2, behavior });
     }
   };
   const choose = (tab: Filter) => {

@@ -46,7 +46,7 @@ export default function SkillsMarquee() {
     const hero = document.getElementById('home');
     if (!section || !hero) return;
     const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
-    let pending = 0;
+    let pending = 0, near = false, lastExit = '';
 
     // The hero holds still (sticky) while this band slides up over it, and
     // fades back like a page being turned.
@@ -54,33 +54,48 @@ export default function SkillsMarquee() {
       pending = 0;
       const vh = window.innerHeight;
       const top = section.getBoundingClientRect().top;
-      const exit = motion.matches ? Math.min(1, Math.max(0, (vh - top) / (vh * .7))) : 0;
-      hero.style.setProperty('--hero-exit', exit.toFixed(3));
+      const exit = (motion.matches ? Math.min(1, Math.max(0, (vh - top) / (vh * .7))) : 0).toFixed(3);
+      if (exit !== lastExit) { lastExit = exit; hero.style.setProperty('--hero-exit', exit); }
     };
-    const request = () => { if (!pending) pending = requestAnimationFrame(paint); };
+    // Scroll work only runs while the band is close to the screen.
+    const request = () => { if (near && !pending) pending = requestAnimationFrame(paint); };
+    let measureRaf = 0;
     const measure = () => {
-      hero.style.top = Math.min(0, window.innerHeight - hero.offsetHeight) + 'px';
-      paint();
+      measureRaf = 0;
+      const vh = window.innerHeight;
+      const heroHeight = hero.offsetHeight;
+      const top = section.getBoundingClientRect().top;
+      const exit = (motion.matches ? Math.min(1, Math.max(0, (vh - top) / (vh * .7))) : 0).toFixed(3);
+      hero.style.top = Math.min(0, vh - heroHeight) + 'px';
+      if (exit !== lastExit) { lastExit = exit; hero.style.setProperty('--hero-exit', exit); }
     };
+    const scheduleMeasure = () => { if (!measureRaf) measureRaf = requestAnimationFrame(measure); };
 
     // Only animate the rows while they are on screen.
     const watch = new IntersectionObserver(([entry]) => {
       section.toggleAttribute('data-running', entry.isIntersecting);
     });
     watch.observe(section);
-    const sizes = new ResizeObserver(measure);
+    const proximity = new IntersectionObserver(([entry]) => {
+      near = entry.isIntersecting;
+      if (near) request();
+    }, { rootMargin: '40% 0px 40% 0px' });
+    proximity.observe(section);
+    const sizes = new ResizeObserver(scheduleMeasure);
     sizes.observe(hero);
     window.addEventListener('scroll', request, { passive: true });
-    window.addEventListener('resize', measure);
-    motion.addEventListener('change', measure);
-    measure();
+    window.addEventListener('resize', scheduleMeasure);
+    motion.addEventListener('change', scheduleMeasure);
+    scheduleMeasure();
     return () => {
       cancelAnimationFrame(pending);
+      cancelAnimationFrame(measureRaf);
       watch.disconnect();
+      proximity.disconnect();
       sizes.disconnect();
       window.removeEventListener('scroll', request);
-      window.removeEventListener('resize', measure);
-      motion.removeEventListener('change', measure);
+      window.removeEventListener('resize', scheduleMeasure);
+      motion.removeEventListener('change', scheduleMeasure);
       hero.style.removeProperty('top');
       hero.style.removeProperty('--hero-exit');
     };

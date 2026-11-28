@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
-import * as THREE from 'three';
+import type * as ThreeTypes from './tunnelThree';
 import './NameIntro.css';
+
+type THREE = typeof ThreeTypes;
 
 const NAME = 'RAJASHEKHAR';
 // The middle "H": its crossbar is the solid band the camera flies into.
@@ -9,9 +11,9 @@ const FONT = '"Arial Black", "Segoe UI Black", "Helvetica Neue", Arial, sans-ser
 const STEPS = 4;
 
 const IMAGES = [
-  '/images/projects/freight-1.webp', '/images/projects/heeding-1.webp', '/images/projects/lockai-1.webp',
-  '/images/projects/freight-2.webp', '/images/projects/heeding-2.webp', '/images/projects/lockai-2.webp',
-  '/images/projects/freight-3.webp', '/images/projects/heeding-3.webp', '/images/projects/lockai-3.webp',
+  '/images/tunnel/freight-1.webp', '/images/tunnel/heeding-1.webp', '/images/tunnel/lockai-1.webp',
+  '/images/tunnel/freight-2.webp', '/images/tunnel/heeding-2.webp', '/images/tunnel/lockai-2.webp',
+  '/images/tunnel/freight-3.webp', '/images/tunnel/heeding-3.webp', '/images/tunnel/lockai-3.webp',
 ];
 const ACCENTS = ['#7b3fc4', '#e07b12', '#11843f', '#e2a400', '#d4341c', '#0b55b3'];
 const DARKS = ['#0b0b0d', '#0e0e11', '#09090a', '#101013'];
@@ -33,11 +35,11 @@ function seeded(seed: number) {
   };
 }
 
-interface Cell { mesh: THREE.Mesh; aspect: number; image?: number }
+interface Cell { mesh: ThreeTypes.Mesh; aspect: number; image?: number }
 
-function buildTunnel(scene: THREE.Scene) {
+function buildTunnel(THREE: THREE, scene: ThreeTypes.Scene) {
   const random = seeded(7);
-  const segments: THREE.Group[] = [];
+  const segments: ThreeTypes.Group[] = [];
   const cells: Cell[] = [];
   const sideGeo = new THREE.PlaneGeometry(SEGMENT, 2 / ROWS);
   const flatGeo = new THREE.PlaneGeometry(2 / COLS, SEGMENT);
@@ -87,7 +89,7 @@ function buildTunnel(scene: THREE.Scene) {
   }
 
   // Lines running the full length of the tunnel along every cell boundary.
-  const rails: THREE.Vector3[] = [];
+  const rails: ThreeTypes.Vector3[] = [];
   const rail = (x: number, y: number) => rails.push(new THREE.Vector3(x, y, 2), new THREE.Vector3(x, y, -LENGTH));
   for (let r = 1; r < ROWS; r++) {
     const y = -1 + r * (2 / ROWS);
@@ -101,35 +103,49 @@ function buildTunnel(scene: THREE.Scene) {
 
   // Images crop to their cell ("cover") and share one GPU upload per file.
   const loader = new THREE.TextureLoader();
-  const imageMats: THREE.MeshBasicMaterial[] = [];
-  const textures: THREE.Texture[] = [];
-  IMAGES.forEach((src, index) => {
-    const users = cells.filter((cell) => cell.image === index);
-    if (!users.length) return;
-    users.forEach((cell) => { cell.mesh.material = darkMats[0]; });
-    loader.load(src, (texture) => {
-      texture.colorSpace = THREE.SRGBColorSpace;
-      textures.push(texture);
-      const img = texture.image as { width: number; height: number };
-      const imageAspect = img.width / img.height;
-      users.forEach((cell) => {
-        const map = texture.clone();
-        textures.push(map);
-        if (imageAspect > cell.aspect) {
-          map.repeat.set(cell.aspect / imageAspect, 1);
-          map.offset.set((1 - map.repeat.x) / 2, 0);
-        } else {
-          map.repeat.set(1, imageAspect / cell.aspect);
-          map.offset.set(0, (1 - map.repeat.y) / 2);
-        }
-        const material = new THREE.MeshBasicMaterial({ map });
-        imageMats.push(material);
-        cell.mesh.material = material;
+  const imageMats: ThreeTypes.MeshBasicMaterial[] = [];
+  const textures: ThreeTypes.Texture[] = [];
+  let disposed = false;
+
+  const loadImages = () => {
+    if (disposed) return;
+    IMAGES.forEach((src, index) => {
+      const users = cells.filter((cell) => cell.image === index);
+      if (!users.length) return;
+      users.forEach((cell) => { cell.mesh.material = darkMats[0]; });
+      loader.load(src, (texture) => {
+        if (disposed) { texture.dispose(); return; }
+        texture.colorSpace = THREE.SRGBColorSpace;
+        textures.push(texture);
+        const img = texture.image as { width: number; height: number };
+        const imageAspect = img.width / img.height;
+        users.forEach((cell) => {
+          const map = texture.clone();
+          textures.push(map);
+          if (imageAspect > cell.aspect) {
+            map.repeat.set(cell.aspect / imageAspect, 1);
+            map.offset.set((1 - map.repeat.x) / 2, 0);
+          } else {
+            map.repeat.set(1, imageAspect / cell.aspect);
+            map.offset.set(0, (1 - map.repeat.y) / 2);
+          }
+          const material = new THREE.MeshBasicMaterial({ map });
+          imageMats.push(material);
+          cell.mesh.material = material;
+        });
       });
     });
-  });
+  };
+
+  const ric = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+  if (ric) {
+    ric(loadImages, { timeout: 600 });
+  } else {
+    globalThis.setTimeout(loadImages, 80);
+  }
 
   const dispose = () => {
+    disposed = true;
     sideGeo.dispose(); flatGeo.dispose(); ring.dispose(); lineMat.dispose();
     [...darkMats, ...accentMats, ...imageMats].forEach((m) => m.dispose());
     textures.forEach((t) => t.dispose());
@@ -157,34 +173,36 @@ export default function NameIntro() {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     track.toggleAttribute('data-still', still);
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    } catch {
-      track.setAttribute('data-no-webgl', '');
-      return;
-    }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor('#070708');
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog('#070708', 2.5, 21);
-    const camera = new THREE.PerspectiveCamera(68, 1, .05, 40);
-    const { tunnel, segments, dispose } = buildTunnel(scene);
-
+    // Phones and touch devices render at a lower pixel ratio without antialiasing.
+    const lite = window.matchMedia('(max-width: 760px), (hover: none)').matches;
     const measure = document.createElement('canvas').getContext('2d')!;
     let W = 1, H = 1, focusX = 0, focusY = 0, fullScale = 40;
+    let trackTop = 0, scrollDistance = 1;
     let progress = 0, eased = 0, travel = 0, last = performance.now();
     let pointerX = 0, pointerY = 0, lookX = 0, lookY = 0;
-    let raf = 0, visible = true, shownStep = 0;
+    let raf = 0, visible = true, shownStep = 0, unmounted = false;
+
+    let renderer: ThreeTypes.WebGLRenderer | null = null;
+    let scene: ThreeTypes.Scene | null = null;
+    let camera: ThreeTypes.PerspectiveCamera | null = null;
+    let tunnelObj: ReturnType<typeof buildTunnel> | null = null;
+
+    // Only touch the DOM when a value actually changes: re-setting the same mask
+    // or style each frame still costs the browser a re-raster of the huge glyphs.
+    const cache = new Map<string, string>();
+    const changed = (key: string, value: string) => {
+      if (cache.get(key) === value) return false;
+      cache.set(key, value);
+      return true;
+    };
 
     const readScroll = () => {
-      const rect = track.getBoundingClientRect();
-      const distance = track.offsetHeight - window.innerHeight;
-      progress = distance > 0 ? clamp(-rect.top / distance) : 0;
+      progress = scrollDistance > 0 ? clamp((window.scrollY - trackTop) / scrollDistance) : 0;
     };
 
     const paint = (now: number, force = false) => {
-      const dt = Math.min(.05, (now - last) / 1000);
+      // Frame timestamps can be slightly older than the last recorded time; never go negative.
+      const dt = Math.min(.05, Math.max(0, (now - last) / 1000));
       last = now;
       // A touch of inertia so the zoom glides between wheel ticks.
       eased += (progress - eased) * (force ? 1 : 1 - Math.pow(.0009, dt));
@@ -198,10 +216,12 @@ export default function NameIntro() {
       const anchorX = focusX + (W / 2 - focusX) * z;
       const anchorY = focusY + (H / 2 - focusY) * z;
       const inside = zoom >= 1;
-      glyphs.setAttribute('transform',
-        `translate(${anchorX.toFixed(2)} ${anchorY.toFixed(2)}) scale(${scale.toFixed(4)}) translate(${(-focusX).toFixed(2)} ${(-focusY).toFixed(2)})`);
-      svg.style.visibility = inside ? 'hidden' : 'visible';
-      stage.toggleAttribute('data-inside', inside);
+      const glyphMove = `translate(${anchorX.toFixed(2)} ${anchorY.toFixed(2)}) scale(${scale.toFixed(4)}) translate(${(-focusX).toFixed(2)} ${(-focusY).toFixed(2)})`;
+      if (!inside && changed('glyphs', glyphMove)) glyphs.setAttribute('transform', glyphMove);
+      if (changed('inside', String(inside))) {
+        svg.style.visibility = inside ? 'hidden' : 'visible';
+        stage.toggleAttribute('data-inside', inside);
+      }
 
       // 2. Open into the site: the end of the tunnel becomes a hole that grows
       // until the portfolio underneath fills the screen. It completes a little
@@ -209,44 +229,53 @@ export default function NameIntro() {
       // header's height) still land on a fully open view.
       const open = clamp((p - .86) / .11);
       const radius = open * open * (Math.hypot(W, H) / 2 + 160);
-      if (open > 0) {
-        const hole = `radial-gradient(circle at 50% 50%, transparent ${radius.toFixed(1)}px, #000 ${(radius + 1.5).toFixed(1)}px)`;
+      const hole = open > 0 ? `radial-gradient(circle at 50% 50%, transparent ${radius.toFixed(1)}px, #000 ${(radius + 1.5).toFixed(1)}px)` : '';
+      if (changed('hole', hole)) {
         stage.style.maskImage = hole;
         stage.style.webkitMaskImage = hole;
-      } else {
-        stage.style.maskImage = '';
-        stage.style.webkitMaskImage = '';
+        light.style.transform = `translate3d(-50%, -50%, 0) scale(${(radius / 66).toFixed(4)})`;
+        light.style.opacity = clamp(open * 6).toFixed(3);
+        stage.toggleAttribute('data-opening', open > 0);
+        stage.toggleAttribute('data-open', open >= 1);
       }
-      light.style.width = light.style.height = (radius * 2).toFixed(1) + 'px';
-      light.style.opacity = clamp(open * 6).toFixed(3);
-      stage.toggleAttribute('data-opening', open > 0);
-      stage.toggleAttribute('data-open', open >= 1);
 
       // Camera: idle drift plus a surge as the tunnel nears its end.
-      if (!still) travel += dt * (.32 + clamp((p - .6) / .3) * 5);
-      const depth = travel + p * 22;
-      segments.forEach((group, i) => {
-        const offset = ((i * SEGMENT - depth) % LENGTH + LENGTH) % LENGTH;
-        group.position.z = -offset + SEGMENT;
-      });
-      lookX += (pointerX - lookX) * .05;
-      lookY += (pointerY - lookY) * .05;
-      camera.rotation.set(lookY * .06, -lookX * .09, 0);
-      if (open < 1) renderer.render(scene, camera);
+      if (renderer && scene && camera && tunnelObj && open < 1) {
+        if (!still) travel += dt * (.32 + clamp((p - .6) / .3) * 5);
+        const depth = travel + p * 22;
+        tunnelObj.segments.forEach((group, i) => {
+          const offset = ((i * SEGMENT - depth) % LENGTH + LENGTH) % LENGTH;
+          group.position.z = -offset + SEGMENT;
+        });
+        lookX += (pointerX - lookX) * .05;
+        lookY += (pointerY - lookY) * .05;
+        camera.rotation.set(lookY * .06, -lookX * .09, 0);
+        renderer.render(scene, camera);
+      }
 
       const current = Math.min(STEPS, Math.floor(p * STEPS) + 1);
       if (current !== shownStep) { shownStep = current; step.textContent = pad(current); }
-      bar.style.transform = `scaleX(${p.toFixed(4)})`;
-      track.style.setProperty('--intro-fade', clamp(1 - (p - .84) / .06).toFixed(3));
+      const barScale = `scaleX(${p.toFixed(4)})`;
+      if (changed('bar', barScale)) bar.style.transform = barScale;
+      const fade = clamp(1 - (p - .84) / .06).toFixed(3);
+      if (changed('fade', fade)) track.style.setProperty('--intro-fade', fade);
     };
 
     // Layout of the name, measured with the same font the SVG mask uses.
     const layout = () => {
-      W = stage.clientWidth; H = stage.clientHeight;
-      renderer.setSize(W, H, false);
-      camera.aspect = W / H;
-      camera.updateProjectionMatrix();
-      tunnel.scale.x = clamp(W / H, .62, 2.4);
+      cache.clear();
+      W = stage.clientWidth;
+      H = stage.clientHeight;
+      const rect = track.getBoundingClientRect();
+      trackTop = rect.top + window.scrollY;
+      scrollDistance = Math.max(0, track.offsetHeight - window.innerHeight);
+
+      if (renderer && camera && tunnelObj) {
+        renderer.setSize(W, H, false);
+        camera.aspect = W / H;
+        camera.updateProjectionMatrix();
+        tunnelObj.tunnel.scale.x = clamp(W / H, .62, 2.4);
+      }
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
       measure.font = `900 100px ${FONT}`;
@@ -285,6 +314,7 @@ export default function NameIntro() {
       focusX = xs[FOCUS_INDEX] + glyphW / 2;
       focusY = baseline - (cap + 2) + bestStart + best / 2;
       fullScale = (H / best) * 1.25;
+      readScroll();
       paint(performance.now(), true);
     };
 
@@ -295,7 +325,7 @@ export default function NameIntro() {
       paint(now);
       if (!still) raf = requestAnimationFrame(loop);
     };
-    const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+    const start = () => { if (!raf && visible) { last = performance.now(); raf = requestAnimationFrame(loop); } };
 
     const onPointer = (event: PointerEvent) => {
       pointerX = (event.clientX / window.innerWidth) * 2 - 1;
@@ -306,24 +336,74 @@ export default function NameIntro() {
       if (visible) start();
     });
     watch.observe(track);
-    const sizes = new ResizeObserver(layout);
+
+    let layoutRaf = 0;
+    const scheduleLayout = () => {
+      if (!layoutRaf) layoutRaf = requestAnimationFrame(() => { layoutRaf = 0; layout(); });
+    };
+    const sizes = new ResizeObserver(scheduleLayout);
     sizes.observe(stage);
     window.addEventListener('pointermove', onPointer, { passive: true });
-    if (still) window.addEventListener('scroll', start, { passive: true });
-    readScroll();
-    eased = progress;
+    window.addEventListener('scroll', start, { passive: true });
     layout();
-    document.fonts?.ready.then(layout);
+    eased = progress;
+    document.fonts?.ready.then(scheduleLayout);
     start();
 
+    // Load Three.js asynchronously after first paint so it does not block FCP.
+    const initWebGL = () => {
+      import('./tunnelThree').then((THREE) => {
+        if (unmounted) return;
+        try {
+          renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' });
+        } catch {
+          track.setAttribute('data-no-webgl', '');
+          return;
+        }
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, lite ? 1.25 : 2));
+        renderer.setClearColor('#070708');
+        scene = new THREE.Scene();
+        scene.fog = new THREE.Fog('#070708', 2.5, 21);
+        camera = new THREE.PerspectiveCamera(68, W / H || 1, .05, 40);
+        tunnelObj = buildTunnel(THREE, scene);
+        renderer.setSize(W, H, false);
+        tunnelObj.tunnel.scale.x = clamp(W / H, .62, 2.4);
+        canvas.setAttribute('data-ready', '');
+        paint(performance.now(), true);
+        start();
+      }).catch(() => {
+        if (!unmounted) track.setAttribute('data-no-webgl', '');
+      });
+    };
+
+    // Start the 3D tunnel on the visitor's first interaction (the intro asks them to
+    // scroll), or after a few idle seconds. Compiling WebGL shaders and building the
+    // tunnel is one long main-thread task on phones; keeping it out of page load keeps
+    // the first screen responsive. Until then the letters show the solid-ink fallback.
+    const WAKE = ['pointermove', 'pointerdown', 'wheel', 'touchstart', 'keydown', 'scroll'] as const;
+    let initTimer = 0, woken = false;
+    const wake = () => {
+      if (woken) return;
+      woken = true;
+      WAKE.forEach((type) => window.removeEventListener(type, wake));
+      window.clearTimeout(initTimer);
+      initWebGL();
+    };
+    WAKE.forEach((type) => window.addEventListener(type, wake, { passive: true, once: true }));
+    initTimer = window.setTimeout(wake, 8000);
+
     return () => {
+      unmounted = true;
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(layoutRaf);
+      window.clearTimeout(initTimer);
+      WAKE.forEach((type) => window.removeEventListener(type, wake));
       watch.disconnect();
       sizes.disconnect();
       window.removeEventListener('pointermove', onPointer);
       window.removeEventListener('scroll', start);
-      dispose();
-      renderer.dispose();
+      tunnelObj?.dispose();
+      renderer?.dispose();
     };
   }, []);
 

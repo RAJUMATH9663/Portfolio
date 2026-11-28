@@ -46,9 +46,10 @@
 .hero-copy { position: relative; width: 100%; }
 /* Fades back as the skills band slides over (--hero-exit is set by SkillsMarquee). */
 .hero-copy, .hero-stage {
+  /* Opacity and scale only: both composite on the GPU, so the fade never repaints. */
   opacity: calc(1 - var(--hero-exit, 0) * .6);
-  filter: grayscale(var(--hero-exit, 0));
   scale: calc(1 - var(--hero-exit, 0) * .035);
+  will-change: opacity, transform;
 }
 .hero-kicker {
   margin: 0;
@@ -181,7 +182,6 @@
   border-radius: 18px;
   background: rgb(255 255 255 / 92%);
   box-shadow: 0 24px 50px -24px rgb(29 29 31 / 28%), 0 2px 6px rgb(29 29 31 / 4%);
-  backdrop-filter: blur(8px);
 }
 .hero-card-left { right: calc(50% + var(--portrait) / 2 + clamp(24px, 5vw, 90px)); rotate: -4deg; }
 .hero-card-right { left: calc(50% + var(--portrait) / 2 + clamp(24px, 5vw, 90px)); top: calc(var(--portrait) * .1); rotate: 3.5deg; }

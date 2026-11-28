@@ -63,9 +63,12 @@ export default function HeroSection() {
           <div className="hero-disc">
             <img
               src="/images/hero/rajashekhar-cutout.webp"
+              srcSet="/images/hero/rajashekhar-cutout-480.webp 480w, /images/hero/rajashekhar-cutout-640.webp 640w, /images/hero/rajashekhar-cutout.webp 900w"
+              sizes="(max-width: 680px) 280px, (max-width: 900px) 360px, 440px"
               alt="Portrait of Rajashekhar I Matapati"
               width={900}
               height={1134}
+              decoding="async"
               {...{ fetchpriority: 'high' }}
             />
           </div>

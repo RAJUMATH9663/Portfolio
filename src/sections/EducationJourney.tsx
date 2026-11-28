@@ -27,8 +27,10 @@ export default function EducationJourney() {
     const panels = Array.from(track.querySelectorAll<HTMLElement>('[data-chapter]'));
     const dashes = Array.from(track.querySelectorAll<HTMLElement>('.journey-dash'));
 
-    let W = 1, H = 1, dpr = 1;
-    const streaks: Streak[] = Array.from({ length: 240 }, () => spawn(Math.random()));
+    let W = 1, H = 1, dpr = 1, trackTop = 0, distance = 1;
+    // Fewer streaks on small or touch screens keeps the canvas cheap on phones.
+    const light = window.matchMedia('(max-width: 760px), (hover: none)').matches;
+    const streaks: Streak[] = Array.from({ length: light ? 130 : 220 }, () => spawn(Math.random()));
     function spawn(z: number): Streak {
       const angle = Math.random() * Math.PI * 2;
       const radius = .08 + Math.random() * .95;
@@ -36,16 +38,17 @@ export default function EducationJourney() {
     }
 
     const size = () => {
-      dpr = Math.min(window.devicePixelRatio, 2);
+      dpr = Math.min(window.devicePixelRatio, light ? 1.5 : 2);
       W = canvas.clientWidth; H = canvas.clientHeight;
+      const rect = track.getBoundingClientRect();
+      trackTop = rect.top + window.scrollY;
+      distance = Math.max(0, track.offsetHeight - window.innerHeight);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     };
 
     let raw = 0, eased = 0, last = performance.now(), raf = 0, visible = false, shown = -1;
     const read = () => {
-      const rect = track.getBoundingClientRect();
-      const distance = track.offsetHeight - window.innerHeight;
-      raw = distance > 0 ? clamp(-rect.top / distance) : 0;
+      raw = distance > 0 ? clamp((window.scrollY - trackTop) / distance) : 0;
     };
 
     const draw = (speed: number, dt: number) => {
@@ -75,7 +78,8 @@ export default function EducationJourney() {
     };
 
     const paint = (now: number) => {
-      const dt = Math.min(.05, (now - last) / 1000);
+      // Frame timestamps can be slightly older than the last recorded time; never go negative.
+      const dt = Math.min(.05, Math.max(0, (now - last) / 1000));
       last = now;
       const before = eased;
       eased += (raw - eased) * (1 - Math.pow(.002, dt));
@@ -94,7 +98,6 @@ export default function EducationJourney() {
         const opacity = clamp(1 - Math.abs(d) * 1.7);
         panel.style.opacity = opacity.toFixed(3);
         panel.style.transform = `translate(-50%, -50%) scale(${Math.pow(2.4, d).toFixed(4)})`;
-        panel.style.filter = `blur(${(Math.abs(d) * 7).toFixed(2)}px)`;
         panel.style.visibility = opacity > .01 ? 'visible' : 'hidden';
       });
       const current = Math.round(at);
